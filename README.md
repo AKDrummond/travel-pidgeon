@@ -37,7 +37,7 @@ The following step should be performed by every student in the team, including t
    |:--------:|:--------------------:|:---------------------:|:--------------------:|:---------------------:|:---------:|:---------------------------:|
    |    #1    | Kunj Sevak           | ksevak@sfsu.edu       | KunjSevak1919        |    kunj1919           | Team-lead |             Yes             |
    |    #2    | Alexander Drummond   | adrummond@sfsu.edu    | AKDrummond           | XandersVoid           |           |             Yes             |
-   |    #3    | Luca Morgan          | lmorgan3@sfsu.edu     | AglarEnGar           | maybius               |           |             Yes             |
+   |    #3    | Luca Morgan          | lmorgan3@sfsu.edu     | AglarEnGar           | maybya                |           |             Yes             |
    |    #4    |                      |                       |                      |                       |           |             No              |
    |    #5    |                      |                       |                      |                       |           |             No              |
    |    #6    |                      |                       |                      |                       |           |             No              |
