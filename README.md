@@ -39,8 +39,8 @@ The following step should be performed by every student in the team, including t
    |    #2    | Alexander Drummond   | adrummond@sfsu.edu    | AKDrummond           | XandersVoid           |           |             Yes             |
    |    #3    | Luca Morgan          | lmorgan3@sfsu.edu     | AglarEnGar           | maybya                |           |             Yes             |
    |    #4    | Leonardo Marquez     | lmarquez5@sfsu.edu    | L-Marquez            | gamefren              |           |             Yes             |
-   |    #5    |    Eric Wu                  |    ewu9@sfsu.edu                   |   weric2020                   |   wardaddy69.                    |           |             yes             |
-   |    #6    |                      |                       |                      |                       |           |             No              |
+   |    #5    |    Eric Wu            |    ewu9@sfsu.edu   |   weric2020                   |   wardaddy69.           |           |             yes             |
+   |    #6    | Kyle Cheng           | kcheng12@sfsu.edu     |  Kycheng03           |justkyle               |           |             Yes             |
    |    #7    |                      |                       |                      |                       |           |             No              |
 
    - A role, in this course, indicates the main responsibility each student will handle, but **EVERY STUDENT** must 
