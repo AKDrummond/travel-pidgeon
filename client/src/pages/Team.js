@@ -1,0 +1,57 @@
+/**
+ * @fileoverview Basic front end with a title called 'Meet The Team'
+ * and team member names plus short bios.
+ */
+
+import React from 'react';
+
+/**
+ * Renders a basic list of team members.
+ * @return {!React.ReactElement}
+ */
+function App() {
+  /**
+   * @type {!Array<{name: string, bio: string}>}
+   */
+  const teamMembers = [
+    {
+      name: 'Luca J Morgan',
+      bio: '<Pull, Write Quick Bio, Push to Dev Branch>',
+    },
+    {
+      name: 'Eric Wu',
+      bio: '<Pull, Write Quick Bio, Push to Dev Branch>',
+    },
+    {
+      name: 'Kyle Baixuan Cheng',
+      bio: '<Pull, Write Quick Bio, Push to Dev Branch>',
+    },
+    {
+      name: 'Alexander Drummond',
+      bio: 'I am quite passionate about coding and now am pursuing my Bachelor’s. I enjoy doing new things with the new technologies every day, pushing myself with new projects; doing something new and something that I will be able to learn.',
+    },
+    {
+      name: 'Leonardo Marquez',
+      bio: '<Pull, Write Quick Bio, Push to Dev Branch>',
+    },
+    {
+      name: 'Kunj Jigneshkumar Sevak',
+      bio: '<Pull, Write Quick Bio, Push to Dev Branch>',
+    },
+  ];
+
+  return (
+    <div style={{ margin: '20px' }}>
+      <h1>Meet The Team</h1>
+      {teamMembers.map(member => (
+        <div key={member.name} style={{ marginBottom: '10px' }}>
+          <h2>{member.name}</h2>
+          <p>{member.bio}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export default App;
+
