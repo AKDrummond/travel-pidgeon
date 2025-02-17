@@ -17,7 +17,7 @@ function App() {
     {
       name: 'Luca J Morgan',
       bio: '<Pull, Write Quick Bio, Push to Dev Branch>',
-      img: '',
+      img: '\'../images/LucaMorgan.jpg\'',
     },
     {
       name: 'Eric Wu',
@@ -53,6 +53,7 @@ function App() {
         <div key={member.name} style={{ marginBottom: '10px' }}>
           <h2>{member.name}</h2>
           <p>{member.bio}</p>
+          <img src={member.img} alt="Member Images"></img>
         </div>
       ))}
     </div>
