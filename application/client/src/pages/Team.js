@@ -21,7 +21,7 @@ function App() {
     },
     {
       name: 'Eric Wu',
-      bio: '<Pull, Write Quick Bio, Push to Dev Branch>',
+      bio: 'I am determined to get my bachelors in Computer Science.  I am aspiring to be a Cyber Security Specialist because I find that area of computer science really intriguing.',
       img: '',
     },
     {
