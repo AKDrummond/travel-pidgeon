@@ -16,7 +16,7 @@ function App() {
   const teamMembers = [
     {
       name: 'Luca J Morgan',
-      bio: '<Pull, Write Quick Bio, Push to Dev Branch>',
+      bio: '<Hello! I am a SFSU undergrad with passions in fullstack development, rendering, and Game development. I enjoy working with funny project ideas, and meeting people similarily passionate about this field!>',
       img: '\'../images/LucaMorgan.jpg\'',
     },
     {
