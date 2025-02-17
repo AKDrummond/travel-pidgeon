@@ -16,8 +16,8 @@ function App() {
   const teamMembers = [
     {
       name: 'Luca J Morgan',
-      bio: '<Pull, Write Quick Bio, Push to Dev Branch>',
-      img: '',
+      bio: '<Hello! I am a SFSU undergrad with passions in fullstack development, rendering, and Game development. I enjoy working with funny project ideas, and meeting people similarily passionate about this field!>',
+      img: 'LucaMorgan.jpg',
     },
     {
       name: 'Eric Wu',
@@ -53,6 +53,7 @@ function App() {
         <div key={member.name} style={{ marginBottom: '10px' }}>
           <h2>{member.name}</h2>
           <p>{member.bio}</p>
+          <img src={member.img} alt="MEmber Pic"></img>
         </div>
       ))}
     </div>
