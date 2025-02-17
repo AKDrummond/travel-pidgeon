@@ -41,7 +41,7 @@ function App() {
     },
     {
       name: 'Kunj Jigneshkumar Sevak',
-      bio: '<Pull, Write Quick Bio, Push to Dev Branch>',
+      bio: 'I am quite passionate about cars and aviation,but i also enjoy doing new tech projects and i want to become a full stack developer.',
       img: '',
     },
   ];
