@@ -11,32 +11,38 @@ import React from 'react';
  */
 function App() {
   /**
-   * @type {!Array<{name: string, bio: string}>}
+   * @type {!Array<{name: string, bio: string, img: string}>}
    */
   const teamMembers = [
     {
       name: 'Luca J Morgan',
       bio: '<Pull, Write Quick Bio, Push to Dev Branch>',
+      img: '',
     },
     {
       name: 'Eric Wu',
       bio: '<Pull, Write Quick Bio, Push to Dev Branch>',
+      img: '',
     },
     {
       name: 'Kyle Baixuan Cheng',
-      bio: '<Pull, Write Quick Bio, Push to Dev Branch>',
+      bio: 'I am aspiring to be a teacher and help the newer generation understand programming and computer science, as not only has it helped me hone my problem solving skills behind the desk, but in real world situations as well. ',
+      img: '',
     },
     {
       name: 'Alexander Drummond',
       bio: 'I am quite passionate about coding and now am pursuing my Bachelor’s. I enjoy doing new things with the new technologies every day, pushing myself with new projects; doing something new and something that I will be able to learn.',
+      img: '',
     },
     {
       name: 'Leonardo Marquez',
       bio: '<Pull, Write Quick Bio, Push to Dev Branch>',
+      img: '',
     },
     {
       name: 'Kunj Jigneshkumar Sevak',
       bio: '<Pull, Write Quick Bio, Push to Dev Branch>',
+      img: '',
     },
   ];
 
