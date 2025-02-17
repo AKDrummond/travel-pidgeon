@@ -36,7 +36,7 @@ function App() {
     },
     {
       name: 'Leonardo Marquez',
-      bio: '<Pull, Write Quick Bio, Push to Dev Branch>',
+      bio: 'I am in my last semester for Computer Science. I am more interested in the area of Cyber Security. I like the idea of knowing how to better protect myself against an attack and being able to share that information with my family and friends.',
       img: '',
     },
     {
