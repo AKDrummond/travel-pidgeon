@@ -7,4 +7,4 @@
         mysql -h 18.117.161.231 -u youruser -p
         ```
     - Type this for the password when it prompts you:
-        |G7$kPz!v9|
+        G7$kPz!v9
