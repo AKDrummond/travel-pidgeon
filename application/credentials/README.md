@@ -25,9 +25,9 @@ up to date with the latest information.
         ``` 
 3. **SSH into the EC2 instance:**
     -Please then run this command:
-        ```
-        ssh -i "Javascript-deploy-key.pem" ubuntu@ec2-18-117-161-231.us-east-2.compute.amazonaws.com
-        ```
+       ```
+       ssh -i "Javascript-deploy-key.pem" ubuntu@ec2-18-117-161-231.us-east-2.compute.amazonaws.com
+       ```
     - Then just press enter once to skip the prompt.
 
 # Enter the Database
