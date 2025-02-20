@@ -17,8 +17,8 @@ import AboutLuca from '../images/AboutLuca.jpg';
 import AboutEric from '../images/AboutEric.jpg';
 import AboutKyle from '../images/AboutKyle.png';
 import AboutAlexander from '../images/AboutAlexander.png';
-import AboutLeonardo from '../images/AboutLeonardo.png';
-import AboutKunj from '../images/AboutKunj.png';
+import AboutLeonardo from '../images/AboutLeonardo.jpg';
+// import AboutKunj from '../images/AboutKunj.png';
 
 /**
  * Renders a structured list of team members with images, names, and bios.
@@ -57,7 +57,7 @@ function App() {
     {
       name: 'Kunj Jigneshkumar Sevak',
       bio: 'I am quite passionate about cars and aviation,but i also enjoy doing new tech projects and i want to become a full stack developer.',
-      img: AboutKunj,
+      // img: AboutKunj,
     },
   ];
 

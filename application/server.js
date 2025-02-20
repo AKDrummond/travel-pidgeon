@@ -1,29 +1,13 @@
-// import express from 'express'
-// import React from 'react'
-// import { StrictMode } from "react";
-// import { createRoot } from "react-dom/client";
-
-// import App from "./App";
-
-// const rootElement = document.getElementById("root");
-// const root = createRoot(rootElement);
-
-// // root.render(
-// //   <StrictMode>
-// //     <App />
-// //   </StrictMode>
-// // );
-
 const express = require('express')
 const app = express()
-const port = 3000
-const path = require('path')
+const port = 8080
 
-app.get('/', (req,res) => {
-    res.sendFile(path.join(__dirname,'client/src/pages', 'Team.js'))
-    // res.send('Hello World!')
-})
+// app.post("/post", (req,res) =>{
+//     console.log("Connected to React");
+//     res.redirect("localhost://3000");
+// });
+const PORT = process.env.PORT ||8080;
 
 app.listen(port, () => {
-    console.log('Connected to port ${port}')
+    console.log('Connected to port 8080')
 })
