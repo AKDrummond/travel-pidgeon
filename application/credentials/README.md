@@ -24,11 +24,11 @@ up to date with the latest information.
         chmod 400 "Javascript-deploy-key.pem"
         ``` 
 3. **SSH into the EC2 instance:**
-    -Please then run this command:
-       ```
-       ssh -i "Javascript-deploy-key.pem" ubuntu@ec2-18-117-161-231.us-east-2.compute.amazonaws.com
-       ```
-    - Then just press enter once to skip the prompt.
+    - Please then run this command and follow the prompt:
+      
+        ```
+        ssh -i "Javascript-deploy-key.pem" ubuntu@ec2-18-117-161-231.us-east-2.compute.amazonaws.com
+        ```
 
 # Enter the Database
 
