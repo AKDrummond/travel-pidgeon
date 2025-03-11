@@ -10,13 +10,36 @@ up to date with the latest information.
 
 ## Contents
 
-- **SSH Access to Cloud Server**
-  - Guide on how to securely connect to the cloud server via SSH.
-  - Includes instructions on key management, login procedures, PEM files (if needed), and troubleshooting common issues.
+# SSH into Cloud Server
 
-- **SSH Access to Database**
-  - Tutorial for accessing the database server securely using SSH.
-  - Details on database credentials, security best practices, and maintaining access logs.
+1. **Create a directory on your machine and put the "Javascript-deploy-key.pem" file in that directory.**
+    - Find the file attached here.
+    - Make sure you have a terminal opened up in the directory with the key in it, with the commands below to help if you would like.
+        ```
+        mkdir ~/.ssh/ && cd ~/.ssh/
+        ```
+2. **(Optional) Ensure your public key is not visible:**
+   - Please put this command in if you want some more security:
+        ```
+        chmod 400 "Javascript-deploy-key.pem"
+        ``` 
+3. **SSH into the EC2 instance:**
+    - Please then run this command and follow the prompt:
+      
+        ```
+        ssh -i "Javascript-deploy-key.pem" ubuntu@ec2-18-117-161-231.us-east-2.compute.amazonaws.com
+        ```
+
+# Enter the Database
+
+1. **Use MySql to enter the mysql-server set up on our backend**
+    - Enter in this command:
+        ```
+        mysql -h 18.117.161.231 -u youruser -p
+        ```
+    - Type this for the password when it prompts you:
+        G7$kPz!v9
+
 
 - **API Keys and Secret Management**
   - Instructions on how to securely store, retrieve, and rotate API keys and other sensitive secrets.
