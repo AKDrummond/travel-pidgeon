@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .logo {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background-color: #ccc;
+            padding: 10px;
+        }
+
+        .login-container {
+            background-color: #aaa;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            text-align: center;
+            width: 320px;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: none;
+            border-radius: 3px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #888;
+            border: none;
+            color: white;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #777;
+        }
+
+        .link {
+            color: blue;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .bottom-text {
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="logo">Logo</div>
+
+<div class="login-container">
+    <h3>Username</h3>
+    <input type="text" placeholder="Username" id="username">
+    <input type="password" placeholder="Password" id="password">
+
+    <div class="link" onclick="forgotPassword()">Forgot password?</div>
+
+    <button onclick="login()">Login</button>
+
+    <div class="bottom-text">
+        Don't have an account? <span class="link" onclick="signUp()">Sign Up</span>
+    </div>
+</div>
+
+<script>
+    function login() {
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+
+        if (!username || !password) {
+            alert('Please fill in all fields.');
+            return;
+        }
+
+        alert('Login successful!');
+    }
+
+    function forgotPassword() {
+        alert('Password recovery link has been sent.');
+    }
+
+    function signUp() {
+        alert('Redirecting to Sign Up page...');
+    }
+</script>
+
+</body>
+</html>
