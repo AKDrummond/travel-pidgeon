@@ -1,13 +1,43 @@
-const express = require('express')
-const app = express()
-const port = 8080
+const express = require('express');
+const app = express();
+const port = process.env.PORT || 8080;
+const cors = require('cors');
 
-// app.post("/post", (req,res) =>{
-//     console.log("Connected to React");
-//     res.redirect("localhost://3000");
+app.use(cors());
+// app.use(express.json);
+// app.use(express.urlencoded({extended: true}));
+
+const userRouter = require('./server/routes/user');
+const baseapiRouter = require('./server/routes/base-api');
+const searchRouter = require('./server/routes/search');
+// const passRecRouter = require('./server/routes/password-recov');
+app.use('/api/users', userRouter);
+app.use('/api/search', searchRouter);
+app.use('/api', baseapiRouter);
+
+
+// app.listen(port, () => {
+//     console.log('Connected to port 8080');
 // });
-const PORT = process.env.PORT ||8080;
 
-app.listen(port, () => {
-    console.log('Connected to port 8080')
-})
+// //To handle GET requests
+// app.get('', (req, res) => {
+//     //Process get request
+//     res.status(200).json({message: "GET request success"});
+// });
+
+// //To handle POST request
+// app.post('', (req, res) => {
+//     //Process POST request
+//     res.status(201);
+// });
+
+// //To handle PUT request
+// app.put('', (req, res) => {
+//     //Process PUT request
+// });
+
+// //to handle DELETE request
+// app.delete('', (req,res) => {
+//     //Process DELETE request
+// });
