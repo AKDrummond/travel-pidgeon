@@ -1,199 +1,358 @@
 CREATE DATABASE TravelPidgeon;
 USE TravelPidgeon;
 
--- User Profile Table
-CREATE TABLE UserProfile (
+-- ===============================
+-- Table Definitions
+-- ===============================
+
+CREATE TABLE IF NOT EXISTS Users (
     user_id INT AUTO_INCREMENT PRIMARY KEY,
-    user_name VARCHAR(15) UNIQUE NOT NULL,
-    user_email VARCHAR(255) UNIQUE NOT NULL,
-    user_passwordhashed VARCHAR(255) NOT NULL CHECK (LENGTH(user_passwordhashed) = 60), -- bcrypt hash validation
-    user_profilepicture VARCHAR(512) NOT NULL, -- S3 URL for profile picture storage
-    user_biography VARCHAR(255),
-    user_followerlist JSON,
-    user_followinglist JSON,
-    user_blocklist JSON,
-    user_favorite_spot JSON,
-    user_roles INT NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
--- Travel Spots Table
-CREATE TABLE TravelSpots (
-    travelspot_id INT AUTO_INCREMENT PRIMARY KEY,
-    travelspot_name VARCHAR(255) UNIQUE NOT NULL,
-    travelspot_info VARCHAR(255),
-    travelspot_location JSON NOT NULL CHECK (JSON_VALID(travelspot_location)), -- Ensuring valid coordinates
-    travelspot_media VARCHAR(512) NOT NULL, -- S3 URL for media storage
-    travelspot_category INT NOT NULL,
-    travelspot_tag JSON,
-    submitted_by_user_id INT,
-    travelspot_rating TINYINT CHECK (travelspot_rating BETWEEN 1 AND 5),
-    travelspot_review JSON,
-    travelspot_mapdata JSON,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    username VARCHAR(255) NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    profile_picture_url VARCHAR(2083), -- Supposed to be an AWS S3 URL
+    name VARCHAR(255),
+    bio TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (submitted_by_user_id) REFERENCES UserProfile(user_id) ON DELETE SET NULL
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
--- Tags Table
-CREATE TABLE Tags (
-    tag_id INT AUTO_INCREMENT PRIMARY KEY,
-    tag_name VARCHAR(15) NOT NULL UNIQUE
+CREATE TABLE IF NOT EXISTS Locations (
+    location_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    description TEXT,
+    tags VARCHAR(255),
+    location VARCHAR(255),
+    media_url VARCHAR(2083), -- AWS S3 URL for images/videos
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES Users(user_id)
 );
 
--- Posts Table
-CREATE TABLE Posts (
+CREATE TABLE IF NOT EXISTS Posts (
     post_id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
     travelspot_id INT NOT NULL,
-    post_content VARCHAR(255),
-    post_media VARCHAR(512) NOT NULL, -- S3 URL for media storage
-    post_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    post_likecount INT DEFAULT 0,
-    comments JSON,
-    FOREIGN KEY (user_id) REFERENCES UserProfile(user_id) ON DELETE CASCADE,
-    FOREIGN KEY (travelspot_id) REFERENCES TravelSpots(travelspot_id) ON DELETE CASCADE
+    post_content TEXT,
+    post_media VARCHAR(2083), -- AWS S3 URL for images/videos
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES Users(user_id),
+    FOREIGN KEY (travelspot_id) REFERENCES Locations(location_id)
 );
 
--- Comments Table
-CREATE TABLE Comments (
+CREATE TABLE IF NOT EXISTS Comments (
     comment_id INT AUTO_INCREMENT PRIMARY KEY,
-    post_id INT NOT NULL,
     user_id INT NOT NULL,
-    comment_content VARCHAR(255) NOT NULL,
-    comment_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    comment_likecount INT DEFAULT 0,
-    FOREIGN KEY (post_id) REFERENCES Posts(post_id) ON DELETE CASCADE,
-    FOREIGN KEY (user_id) REFERENCES UserProfile(user_id) ON DELETE CASCADE
+    post_id INT NOT NULL,
+    comment_content TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES Users(user_id),
+    FOREIGN KEY (post_id) REFERENCES Posts(post_id)
 );
 
--- Reviews Table
-CREATE TABLE Reviews (
+CREATE TABLE IF NOT EXISTS Reviews (
     review_id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
     travelspot_id INT NOT NULL,
-    review_rating TINYINT CHECK (review_rating BETWEEN 1 AND 5),
-    review_content VARCHAR(255),
-    review_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES UserProfile(user_id) ON DELETE CASCADE,
-    FOREIGN KEY (travelspot_id) REFERENCES TravelSpots(travelspot_id) ON DELETE CASCADE
+    review_rating INT,
+    review_content TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES Users(user_id),
+    FOREIGN KEY (travelspot_id) REFERENCES Locations(location_id)
 );
 
--- Travel Itineraries Table
-CREATE TABLE TravelItineraries (
+CREATE TABLE IF NOT EXISTS Itineraries (
     itinerary_id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
-    itinerary_title VARCHAR(15) NOT NULL,
-    itinerary_content VARCHAR(255),
-    destination_list JSON NOT NULL CHECK (JSON_VALID(destination_list)),
-    planned_time JSON NOT NULL CHECK (JSON_VALID(planned_time)),
-    shared_users JSON,
-    comments JSON,
-    FOREIGN KEY (user_id) REFERENCES UserProfile(user_id) ON DELETE CASCADE
+    itinerary_title VARCHAR(255) NOT NULL,
+    itinerary_content TEXT,
+    destination_list TEXT,       -- comma-separated list of destinations
+    planned_time DATETIME,
+    shared_users TEXT,           -- comma-separated list of user IDs
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES Users(user_id)
 );
 
--- Messaging Table
-CREATE TABLE Messaging (
+CREATE TABLE IF NOT EXISTS Messages (
     message_id INT AUTO_INCREMENT PRIMARY KEY,
     sender_user_id INT NOT NULL,
     receiver_user_id INT NOT NULL,
-    message_content VARCHAR(255) NOT NULL,
-    message_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    message_status TINYINT DEFAULT 0,
-    FOREIGN KEY (sender_user_id) REFERENCES UserProfile(user_id) ON DELETE CASCADE,
-    FOREIGN KEY (receiver_user_id) REFERENCES UserProfile(user_id) ON DELETE CASCADE
+    message_content TEXT,
+    sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (sender_user_id) REFERENCES Users(user_id),
+    FOREIGN KEY (receiver_user_id) REFERENCES Users(user_id)
 );
 
--- Notifications Table
-CREATE TABLE Notifications (
-    notifcation_id INT AUTO_INCREMENT PRIMARY KEY,
+CREATE TABLE IF NOT EXISTS Notifications (
+    notification_id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
-    notifcation_type VARCHAR(255) NOT NULL,
-    related_entity_id INT,
-    notifcation_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    notifcation_status TINYINT DEFAULT 0,
-    FOREIGN KEY (user_id) REFERENCES UserProfile(user_id) ON DELETE CASCADE
+    message TEXT,
+    is_read BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES Users(user_id)
 );
 
--- Authentication Table
-CREATE TABLE Authentication (
-    auth_id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id INT NOT NULL,
-    auth_provider VARCHAR(255),
-    auth_token VARCHAR(255),
-    auth_data TINYINT,
-    FOREIGN KEY (user_id) REFERENCES UserProfile(user_id) ON DELETE CASCADE
-);
+-- ===============================
+-- Stored Procedures
+-- ===============================
 
--- Stored Procedures and Functions for API Calls
+DELIMITER $$
 
--- Sign Up
-DELIMITER //
-CREATE PROCEDURE SignUp(IN u_email VARCHAR(255), IN u_username VARCHAR(15), IN u_password VARCHAR(255))
+-- User Management
+
+DROP PROCEDURE IF EXISTS SignUp $$
+CREATE PROCEDURE SignUp(
+    IN p_email VARCHAR(255),
+    IN p_username VARCHAR(255),
+    IN p_password_hash VARCHAR(255)
+)
 BEGIN
-    INSERT INTO UserProfile (user_email, user_name, user_passwordhashed) VALUES (u_email, u_username, u_password);
-END //
-DELIMITER ;
-
--- Login
-DELIMITER //
-CREATE PROCEDURE Login(IN u_email VARCHAR(255))
+    INSERT INTO Users(email, username, password_hash)
+    VALUES (p_email, p_username, p_password_hash);
+END $$
+ 
+DROP PROCEDURE IF EXISTS Login $$
+CREATE PROCEDURE Login(
+    IN p_email VARCHAR(255)
+)
 BEGIN
-    SELECT user_id, user_name FROM UserProfile WHERE user_email = u_email;
-END //
-DELIMITER ;
-
--- Edit Profile
-DELIMITER //
-CREATE PROCEDURE EditProfile(IN u_id INT, IN u_picture_url VARCHAR(512), IN u_name VARCHAR(15), IN u_bio VARCHAR(255), IN u_email VARCHAR(255), IN u_password VARCHAR(255))
+    SELECT user_id, email, username, profile_picture_url, name, bio
+    FROM Users
+    WHERE email = p_email;
+END $$
+ 
+DROP PROCEDURE IF EXISTS EditProfile $$
+CREATE PROCEDURE EditProfile(
+    IN p_user_id INT,
+    IN p_profile_picture_url VARCHAR(2083),
+    IN p_name VARCHAR(255),
+    IN p_bio TEXT,
+    IN p_email VARCHAR(255),
+    IN p_password_hash VARCHAR(255)
+)
 BEGIN
-    UPDATE UserProfile SET user_profilepicture = u_picture_url, user_name = u_name, user_biography = u_bio, user_email = u_email, user_passwordhashed = u_password WHERE user_id = u_id;
-END //
-DELIMITER ;
-
--- Create Location
-DELIMITER //
-CREATE PROCEDURE CreateLocation(IN u_id INT, IN loc_name VARCHAR(255), IN loc_desc VARCHAR(255), IN loc_tags JSON, IN loc_location JSON, IN loc_media_url VARCHAR(512))
+    UPDATE Users
+    SET profile_picture_url = p_profile_picture_url,
+        name = p_name,
+        bio = p_bio,
+        email = p_email,
+        password_hash = p_password_hash,
+        updated_at = CURRENT_TIMESTAMP
+    WHERE user_id = p_user_id;
+END $$
+ 
+DROP PROCEDURE IF EXISTS ViewProfile $$
+CREATE PROCEDURE ViewProfile(
+    IN p_user_id INT
+)
 BEGIN
-    INSERT INTO TravelSpots (submitted_by_user_id, travelspot_name, travelspot_info, travelspot_tag, travelspot_location, travelspot_media) VALUES (u_id, loc_name, loc_desc, loc_tags, loc_location, loc_media_url);
-END //
-DELIMITER ;
+    SELECT user_id, email, username, profile_picture_url, name, bio
+    FROM Users
+    WHERE user_id = p_user_id;
+END $$
 
--- Search Locations
-DELIMITER //
-CREATE PROCEDURE Search(IN keyword VARCHAR(255))
+-- Locations and Posts
+
+DROP PROCEDURE IF EXISTS CreateLocation $$
+CREATE PROCEDURE CreateLocation(
+    IN p_user_id INT,
+    IN p_name VARCHAR(255),
+    IN p_description TEXT,
+    IN p_tags VARCHAR(255),
+    IN p_location VARCHAR(255),
+    IN p_media_url VARCHAR(2083)
+)
 BEGIN
-    SELECT * FROM TravelSpots WHERE travelspot_name LIKE CONCAT('%', keyword, '%') OR travelspot_info LIKE CONCAT('%', keyword, '%');
-END //
-DELIMITER ;
-
--- Forgot Password
-DELIMITER //
-CREATE PROCEDURE ForgotPassword(IN u_email VARCHAR(255))
+    INSERT INTO Locations(user_id, name, description, tags, location, media_url)
+    VALUES (p_user_id, p_name, p_description, p_tags, p_location, p_media_url);
+END $$
+ 
+DROP PROCEDURE IF EXISTS ViewLocation $$
+CREATE PROCEDURE ViewLocation(
+    IN p_location_id INT
+)
 BEGIN
-    SELECT user_id FROM UserProfile WHERE user_email = u_email;
-END //
-DELIMITER ;
+    SELECT *
+    FROM Locations
+    WHERE location_id = p_location_id;
+END $$
 
--- Get Home Data
-DELIMITER //
+DROP PROCEDURE IF EXISTS CreatePost $$
+CREATE PROCEDURE CreatePost(
+    IN p_user_id INT,
+    IN p_travelspot_id INT,
+    IN p_post_content TEXT,
+    IN p_post_media VARCHAR(2083)
+)
+BEGIN
+    INSERT INTO Posts(user_id, travelspot_id, post_content, post_media)
+    VALUES (p_user_id, p_travelspot_id, p_post_content, p_post_media);
+END $$
+ 
+DROP PROCEDURE IF EXISTS ViewPost $$
+CREATE PROCEDURE ViewPost(
+    IN p_post_id INT
+)
+BEGIN
+    SELECT *
+    FROM Posts
+    WHERE post_id = p_post_id;
+END $$
+
+-- Search Functionality
+
+DROP PROCEDURE IF EXISTS Search $$
+CREATE PROCEDURE Search(
+    IN p_keyword VARCHAR(255)
+)
+BEGIN
+    -- Searches both Locations (by name) and Posts (by content)
+    SELECT * FROM Locations WHERE name LIKE CONCAT('%', p_keyword, '%')
+    UNION
+    SELECT * FROM Posts WHERE post_content LIKE CONCAT('%', p_keyword, '%');
+END $$
+
+-- Comments
+
+DROP PROCEDURE IF EXISTS AddComment $$
+CREATE PROCEDURE AddComment(
+    IN p_user_id INT,
+    IN p_post_id INT,
+    IN p_comment_content TEXT
+)
+BEGIN
+    INSERT INTO Comments(user_id, post_id, comment_content)
+    VALUES (p_user_id, p_post_id, p_comment_content);
+END $$
+
+DROP PROCEDURE IF EXISTS ViewComments $$
+CREATE PROCEDURE ViewComments(
+    IN p_post_id INT
+)
+BEGIN
+    SELECT *
+    FROM Comments
+    WHERE post_id = p_post_id;
+END $$
+
+-- Reviews
+
+DROP PROCEDURE IF EXISTS AddReview $$
+CREATE PROCEDURE AddReview(
+    IN p_user_id INT,
+    IN p_travelspot_id INT,
+    IN p_review_rating INT,
+    IN p_review_content TEXT
+)
+BEGIN
+    INSERT INTO Reviews(user_id, travelspot_id, review_rating, review_content)
+    VALUES (p_user_id, p_travelspot_id, p_review_rating, p_review_content);
+END $$
+
+DROP PROCEDURE IF EXISTS ViewReviews $$
+CREATE PROCEDURE ViewReviews(
+    IN p_travelspot_id INT
+)
+BEGIN
+    SELECT *
+    FROM Reviews
+    WHERE travelspot_id = p_travelspot_id;
+END $$
+
+-- Travel Itineraries
+
+DROP PROCEDURE IF EXISTS CreateItinerary $$
+CREATE PROCEDURE CreateItinerary(
+    IN p_user_id INT,
+    IN p_itinerary_title VARCHAR(255),
+    IN p_itinerary_content TEXT,
+    IN p_destination_list TEXT,
+    IN p_planned_time DATETIME,
+    IN p_shared_users TEXT
+)
+BEGIN
+    INSERT INTO Itineraries(user_id, itinerary_title, itinerary_content, destination_list, planned_time, shared_users)
+    VALUES (p_user_id, p_itinerary_title, p_itinerary_content, p_destination_list, p_planned_time, p_shared_users);
+END $$
+
+DROP PROCEDURE IF EXISTS ViewItinerary $$
+CREATE PROCEDURE ViewItinerary(
+    IN p_itinerary_id INT
+)
+BEGIN
+    SELECT *
+    FROM Itineraries
+    WHERE itinerary_id = p_itinerary_id;
+END $$
+
+-- Messaging
+
+DROP PROCEDURE IF EXISTS SendMessage $$
+CREATE PROCEDURE SendMessage(
+    IN p_sender_user_id INT,
+    IN p_receiver_user_id INT,
+    IN p_message_content TEXT
+)
+BEGIN
+    INSERT INTO Messages(sender_user_id, receiver_user_id, message_content)
+    VALUES (p_sender_user_id, p_receiver_user_id, p_message_content);
+END $$
+
+DROP PROCEDURE IF EXISTS ViewMessages $$
+CREATE PROCEDURE ViewMessages(
+    IN p_user_id INT
+)
+BEGIN
+    SELECT *
+    FROM Messages
+    WHERE sender_user_id = p_user_id OR receiver_user_id = p_user_id;
+END $$
+
+-- Notifications
+
+DROP PROCEDURE IF EXISTS GetNotifications $$
+CREATE PROCEDURE GetNotifications(
+    IN p_user_id INT
+)
+BEGIN
+    SELECT *
+    FROM Notifications
+    WHERE user_id = p_user_id;
+END $$
+
+DROP PROCEDURE IF EXISTS MarkNotificationRead $$
+CREATE PROCEDURE MarkNotificationRead(
+    IN p_notification_id INT
+)
+BEGIN
+    UPDATE Notifications
+    SET is_read = TRUE
+    WHERE notification_id = p_notification_id;
+END $$
+
+-- Password Recovery
+
+DROP PROCEDURE IF EXISTS ForgotPassword $$
+CREATE PROCEDURE ForgotPassword(
+    IN p_email VARCHAR(255)
+)
+BEGIN
+    -- Returns the user ID for password reset purposes
+    SELECT user_id
+    FROM Users
+    WHERE email = p_email;
+END $$
+
+-- Homepage Data
+
+DROP PROCEDURE IF EXISTS GetHomeData $$
 CREATE PROCEDURE GetHomeData()
 BEGIN
-    SELECT * FROM TravelSpots ORDER BY travelspot_rating DESC LIMIT 10;
-END //
-DELIMITER ;
+    -- Example: Fetch the 10 most recent locations as top recommendations.
+    SELECT *
+    FROM Locations
+    ORDER BY created_at DESC
+    LIMIT 10;
+END $$
 
--- View Profile
-DELIMITER //
-CREATE PROCEDURE ViewProfile(IN u_id INT)
-BEGIN
-    SELECT user_name, user_biography FROM UserProfile WHERE user_id = u_id;
-END //
-DELIMITER ;
-
--- View Location
-DELIMITER //
-CREATE PROCEDURE ViewLocation(IN loc_id INT)
-BEGIN
-    SELECT travelspot_name, travelspot_info, travelspot_media, travelspot_location FROM TravelSpots WHERE travelspot_id = loc_id;
-END //
 DELIMITER ;
