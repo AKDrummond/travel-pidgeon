@@ -1,119 +1,115 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Signup Page</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background-color: #ddd;
-            height: 100vh;
-            margin: 0;
-        }
+import React, { useState } from 'react';
+import axios from 'axios';
 
-        .container {
-            background-color: #aaa;
-            padding: 40px;
-            border-radius: 10px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-            text-align: center;
-            width: 320px;
-        }
+const SignupPage = () => {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [username, setUsername] = useState('');
+  const [code, setCode] = useState('');
+  const [sent, setSent] = useState(false);
 
-        input[type="email"],
-        input[type="password"],
-        input[type="text"] {
-            width: 100%;
-            padding: 10px;
-            margin-bottom: 10px;
-            border: none;
-            border-radius: 3px;
-        }
+  const handleSendCode = async () => {
+    if (!email) {
+      alert('Please enter your email');
+      return;
+    }
+    try {
+      await axios.post('/api/sendVerificationCode', { email });
+      setSent(true);
+      alert('Verification code sent. Check your email.');
+    } catch (error) {
+      alert('Error sending verification code');
+    }
+  };
 
-        button {
-            width: 100%;
-            padding: 10px;
-            background-color: #888;
-            border: none;
-            color: white;
-            border-radius: 3px;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background-color: #777;
-        }
-
-        .send-btn {
-            display: inline-block;
-            width: 80px;
-            padding: 10px;
-            margin-left: 5px;
-        }
-
-        .code-container {
-            display: flex;
-        }
-
-        .link {
-            color: blue;
-            cursor: pointer;
-        }
-
-        .logo {
-            position: absolute;
-            top: 20px;
-            left: 20px;
-            background-color: #ccc;
-            padding: 10px;
-        }
-    </style>
-</head>
-<body>
-
-<div class="logo">Logo</div>
-
-<div class="container">
-    <h2>Signup</h2>
-    <input type="email" placeholder="Email" id="email">
-    <input type="password" placeholder="Password" id="password">
-
-    <div class="code-container">
-        <input type="text" placeholder="6-digit code" id="code">
-        <button class="send-btn" onclick="sendCode()">Send</button>
-    </div>
-
-    <button onclick="submitForm()">Next</button>
-    <p>Already have an account? <span class="link">Login</span></p>
-</div>
-
-<script>
-    function sendCode() {
-        const email = document.getElementById('email').value;
-        if (!email) {
-            alert('Please enter your email first.');
-            return;
-        }
-        alert('Verification code sent to ' + email);
+  const handleSignup = async () => {
+    if (!email || !password || !username || !code) {
+      alert('Please fill all fields');
+      return;
     }
 
-    function submitForm() {
-        const email = document.getElementById('email').value;
-        const password = document.getElementById('password').value;
-        const code = document.getElementById('code').value;
-
-        if (!email || !password || !code) {
-            alert('Please fill in all fields.');
-            return;
-        }
-
+    try {
+      const response = await axios.post('/api/signup', {
+        email,
+        password,
+        username,
+        verificationCode: code,
+      });
+      if (response.status === 200) {
         alert('Signup successful!');
+        window.location.href = '/login';
+      } else {
+        alert('Signup failed');
+      }
+    } catch (error) {
+      alert('Error during signup');
     }
-</script>
+  };
 
-</body>
-</html>
+  return (
+    <div className="flex flex-col items-center justify-center h-screen bg-gray-300">
+      <div className="absolute top-5 left-5 p-2 bg-gray-400">Logo</div>
+
+      <div className="bg-gray-400 p-10 rounded-xl shadow-lg flex flex-col items-center">
+        <h2 className="text-white text-xl mb-5">Signup</h2>
+
+        <input
+          className="mb-3 p-2 rounded w-full"
+          placeholder="Email"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+
+        <input
+          className="mb-3 p-2 rounded w-full"
+          placeholder="Username"
+          type="text"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+        />
+
+        <input
+          className="mb-3 p-2 rounded w-full"
+          placeholder="Password"
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+
+        <div className="flex mb-3 w-full">
+          <input
+            className="p-2 rounded flex-grow"
+            placeholder="6-digit code"
+            type="text"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+          />
+          <button
+            className="ml-2 p-2 rounded bg-gray-500 text-white"
+            onClick={handleSendCode}
+            disabled={sent}
+          >
+            Send
+          </button>
+        </div>
+
+        <button
+          className="bg-gray-500 text-white p-2 rounded w-full"
+          onClick={handleSignup}
+        >
+          Next
+        </button>
+
+        <p className="text-sm mt-3">
+          Already have an account?{' '}
+          <a className="text-blue-500" href="/login">
+            Login
+          </a>
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export default SignupPage;
