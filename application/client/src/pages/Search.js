@@ -1,114 +1,134 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Search Page</title>
-  <style>
-    body { font-family: Arial, sans-serif; background-color: #f0f0f0; margin: 0; padding: 10px; }
-    .header { display: flex; justify-content: space-between; padding: 10px; background-color: #ccc; }
-    .search-controls, .locations-grid { margin-top: 10px; }
-    .card { width: 150px; height: 200px; background-color: #aaa; margin: 10px; padding: 10px; border-radius: 5px; position: relative; cursor: pointer; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, 170px); gap: 10px; }
-    .next-btn { margin: 20px; cursor: pointer; padding: 10px 20px; background-color: #888; color: #fff; border-radius: 5px; }
-  </style>
-</head>
-<body>
-<div class="header">
-  <div onclick="location.href='homepage.html'">Home > Search</div>
-  <div onclick="location.href='profile.html'">PP</div>
-</div>
+import React, { useEffect, useState } from 'react';
+import axios from 'axios';
 
-<div class="search-controls">
-  <input type="text" id="tags" placeholder="Tags (night, day, etc.)">
-  <input type="text" id="location" placeholder="Latitude,Longitude">
-  <input type="text" id="date" placeholder="Date">
-  <input type="text" id="textSearch" placeholder="Search text">
-  <select id="category">
-    <option value="">Category</option>
-    <option>Entertainment</option>
-    <option>Food</option>
-    <option>Hiking</option>
-    <option>Parks</option>
-    <option>Views</option>
-    <option>Walks</option>
-  </select>
-  <select id="sortBy">
-    <option value="">Sort by</option>
-    <option>Latest</option>
-    <option>Most Liked</option>
-  </select>
-  <button onclick="applyFilter()">Filter</button>
-</div>
+const SearchPage = () => {
+  const [locations, setLocations] = useState([]);
+  const [topLocations, setTopLocations] = useState([]);
+  const [offset, setOffset] = useState(0);
+  const [totalResults, setTotalResults] = useState(0);
+  const [selectedPeriod, setSelectedPeriod] = useState('week');
+  const [filters, setFilters] = useState({
+    tags: '', location: '', date: '', text: '', category: '', type: '', sortBy: '',
+  });
+  const limit = 50;
 
-<div id="locations" class="grid"></div>
-<button class="next-btn" onclick="loadMore()">Next</button>
-
-<script>
-let offset = 0, limit = 50;
-
-function applyFilter(){
-  offset = 0;
-  document.getElementById('locations').innerHTML = '';
-  fetchLocations();
-}
-
-async function fetchLocations(){
-  const tags = document.getElementById('tags').value;
-  const locationInput = document.getElementById('location').value;
-  const date = document.getElementById('date').value;
-  const text = document.getElementById('textSearch').value;
-  const category = document.getElementById('category').value;
-  const sortBy = document.getElementById('sortBy').value;
-
-  let userPosition;
-  if(locationInput) {
-    const [lat, lng] = locationInput.split(',');
-    userPosition = { latitude: parseFloat(lat), longitude: parseFloat(lng) };
-  } else {
-    userPosition = await new Promise((resolve, reject) => {
-      navigator.geolocation.getCurrentPosition(resolve, reject);
-    });
-  }
-
-  const params = {
-    tags, date, text, category, sortBy,
-    userLatitude: userPosition.coords ? userPosition.coords.latitude : userPosition.latitude,
-    userLongitude: userPosition.coords ? userPosition.coords.longitude : userPosition.longitude,
-    offset, limit
+  const fetchLocations = async () => {
+    try {
+      const response = await axios.get('/api/search', { params: { ...filters, offset, limit } });
+      if (response.status === 200) {
+        setLocations(offset === 0 ? response.data.locations : [...locations, ...response.data.locations]);
+        setTotalResults(response.data.total);
+      }
+    } catch (error) {
+      alert('Error fetching locations');
+    }
   };
 
-  const query = new URLSearchParams(params).toString();
+  const fetchTopLocations = async (period) => {
+    setSelectedPeriod(period);
+    try {
+      const response = await axios.get(`/api/home/top-locations?period=${period}`);
+      if (response.status === 200) {
+        setTopLocations(response.data.locations);
+      }
+    } catch (error) {
+      alert('Error fetching top locations');
+    }
+  };
 
-  const res = await fetch(`/api/searchLocations?${query}`);
-  const data = await res.json();
-  displayLocations(data.locations);
-}
+  useEffect(() => {
+    fetchLocations();
+    fetchTopLocations(selectedPeriod);
+  }, [offset]);
 
-function displayLocations(locations){
-  const container = document.getElementById('locations');
+  const applyFilters = () => {
+    setOffset(0);
+    fetchLocations();
+  };
 
-  locations.forEach(loc => {
-    const card = document.createElement('div');
-    card.className = 'card';
-    card.innerHTML = `
-      <div style="position:absolute;top:5px;left:5px;background-color:green;color:white;padding:2px;border-radius:3px;">${loc.type}</div>
-      <div style="position:absolute;bottom:5px;left:5px;background-color:orange;padding:2px;border-radius:3px;">${loc.distance.toFixed(1)} miles</div>
-      <img src="${loc.image}" style="width:100%;height:140px;border-radius:3px;">
-      <div>${loc.name} (${loc.rating.toFixed(1)})</div>`;
+  const navigateToLocation = (id) => window.location.href = `/locations/${id}`;
 
-    card.onclick = () => location.href = `location.html?id=${loc.id}`;
-    container.appendChild(card);
-  });
-}
+  const updateFilter = (e) => setFilters({ ...filters, [e.target.name]: e.target.value });
 
-function loadMore(){
-  offset += limit;
-  fetchLocations();
-}
+  return (
+    <div className="p-5 bg-gray-100 min-h-screen">
+      <div className="flex justify-between items-center bg-gray-800 text-white p-4 rounded-lg">
+        <div className="cursor-pointer font-bold text-lg" onClick={() => window.location.href='/home'}>Logo</div>
+        <div className="cursor-pointer rounded-full bg-blue-500 p-2" onClick={() => window.location.href='/profile'}>PP</div>
+      </div>
 
-window.onload = fetchLocations;
-</script>
+      <div className="flex justify-between my-5">
+        <div className="w-3/4">
+          <div className="mb-4 text-sm text-gray-700">
+            <a href="/home" className="text-blue-600 hover:underline">Home</a> &gt; Search
+          </div>
+          <div className="bg-white p-4 rounded shadow-lg flex gap-2 items-center mb-4">
+            <input className="p-2 border rounded flex-1" placeholder="Tags" name="tags" onChange={updateFilter}/>
+            <input className="p-2 border rounded flex-1" placeholder="Latitude,Longitude" name="location" onChange={updateFilter}/>
+            <input className="p-2 border rounded flex-1" placeholder="Date" name="date" onChange={updateFilter}/>
+            <input className="p-2 border rounded flex-1" placeholder="Text" name="text" onChange={updateFilter}/>
+            <select className="p-2 border rounded flex-1" name="category" onChange={updateFilter}>
+              <option value="">Category</option>
+              <option>Entertainment</option>
+              <option>Food</option>
+              <option>Hiking</option>
+              <option>Parks</option>
+            </select>
+            <select className="p-2 border rounded flex-1" name="type" onChange={updateFilter}>
+              <option value="">Type</option>
+              <option>Night</option>
+              <option>Day</option>
+            </select>
+            <select className="p-2 border rounded flex-1" name="sortBy" onChange={updateFilter}>
+              <option value="">Sort By</option>
+              <option>Latest</option>
+              <option>Most Liked</option>
+            </select>
+            <button className="p-2 bg-blue-500 text-white rounded" onClick={applyFilters}>Filter</button>
+          </div>
+          <div className="my-2 text-gray-700 font-semibold">{`Showing ${locations.length} of ${totalResults} results`}</div>
 
-</body>
-</html>
+          <div className="grid grid-cols-5 gap-4">
+            {locations.map((loc) => (
+              <div key={loc.id} className="bg-white rounded shadow-lg cursor-pointer overflow-hidden" onClick={() => navigateToLocation(loc.id)}>
+                <img src={loc.media_url} alt={loc.name} className="w-full h-32 object-cover" />
+                <div className="p-2">
+                  <div className="font-semibold text-sm">{loc.name}</div>
+                  <div className="flex justify-between text-xs">
+                    <span className="text-green-600">{loc.type}</span>
+                    <span>{loc.distance} mi</span>
+                    <span className="text-yellow-500">★ {loc.rating}</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {locations.length < totalResults && (
+            <div className="text-center my-5">
+              <button className="bg-blue-500 text-white py-2 px-5 rounded" onClick={() => setOffset(offset + limit)}>Next</button>
+            </div>
+          )}
+        </div>
+
+        <div className="w-1/4 ml-5 bg-white p-4 rounded shadow-lg">
+          <div className="flex justify-around mb-3 border-b pb-2">
+            {['week','month','all'].map(period => (
+              <button key={period} onClick={() => fetchTopLocations(period)} className={`p-2 rounded ${selectedPeriod === period ? 'bg-blue-500 text-white' : 'bg-gray-200'}`}>
+                {period.charAt(0).toUpperCase() + period.slice(1)}
+              </button>
+            ))}
+          </div>
+          {topLocations.map((loc, idx) => (
+            <div key={loc.id} className="flex items-center gap-2 my-2 cursor-pointer" onClick={() => navigateToLocation(loc.id)}>
+              <img src={loc.media_url} alt={loc.name} className="h-12 w-12 rounded" />
+              <span className="text-sm font-semibold">{idx+1}. {loc.name}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default SearchPage;
