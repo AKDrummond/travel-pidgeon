@@ -356,3 +356,18 @@ BEGIN
 END $$
 
 DELIMITER ;
+
+
+-- Modify Comments table to include a foreign key for Itineraries (One-to-Many)
+ALTER TABLE Comments
+ADD COLUMN itinerary_id INT,
+ADD CONSTRAINT fk_comments_itinerary FOREIGN KEY (itinerary_id) REFERENCES Itineraries(itinerary_id) ON DELETE CASCADE;
+
+-- Creates a junction table to establish Many-to-Many between Itineraries and Locations
+CREATE TABLE Itinerary_Locations (
+    itinerary_id INT,
+    location_id INT,
+    PRIMARY KEY (itinerary_id, location_id),
+    FOREIGN KEY (itinerary_id) REFERENCES Itineraries(itinerary_id) ON DELETE CASCADE,
+    FOREIGN KEY (location_id) REFERENCES Locations(location_id) ON DELETE CASCADE
+);
