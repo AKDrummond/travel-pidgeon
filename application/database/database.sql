@@ -7,7 +7,7 @@ CREATE TABLE UserProfile (
     user_name VARCHAR(15) UNIQUE NOT NULL,
     user_email VARCHAR(255) UNIQUE NOT NULL,
     user_passwordhashed VARCHAR(255) NOT NULL CHECK (LENGTH(user_passwordhashed) = 60), -- bcrypt hash validation
-    user_profilepicture INT NOT NULL, -- Token for profile picture storage
+    user_profilepicture VARCHAR(512) NOT NULL, -- S3 URL for profile picture storage
     user_biography VARCHAR(255),
     user_followerlist JSON,
     user_followinglist JSON,
@@ -23,7 +23,7 @@ CREATE TABLE TravelSpots (
     travelspot_name VARCHAR(255) UNIQUE NOT NULL,
     travelspot_info VARCHAR(255),
     travelspot_location JSON NOT NULL CHECK (JSON_VALID(travelspot_location)), -- Ensuring valid coordinates
-    travelspot_media INT NOT NULL, -- Token for media storage
+    travelspot_media VARCHAR(512) NOT NULL, -- S3 URL for media storage
     travelspot_category INT NOT NULL,
     travelspot_tag JSON,
     submitted_by_user_id INT,
@@ -46,7 +46,7 @@ CREATE TABLE Posts (
     user_id INT NOT NULL,
     travelspot_id INT NOT NULL,
     post_content VARCHAR(255),
-    post_media JSON NOT NULL CHECK (JSON_VALID(post_media)), -- Ensuring media is a valid JSON object
+    post_media VARCHAR(512) NOT NULL, -- S3 URL for media storage
     post_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     post_likecount INT DEFAULT 0,
     comments JSON,
@@ -128,9 +128,9 @@ CREATE TABLE Authentication (
 
 -- Sign Up
 DELIMITER //
-CREATE PROCEDURE SignUp(IN u_email VARCHAR(255), IN u_password VARCHAR(255), IN u_username VARCHAR(15))
+CREATE PROCEDURE SignUp(IN u_email VARCHAR(255), IN u_username VARCHAR(15), IN u_password VARCHAR(255))
 BEGIN
-    INSERT INTO UserProfile (user_email, user_passwordhashed, user_name) VALUES (u_email, u_password, u_username);
+    INSERT INTO UserProfile (user_email, user_name, user_passwordhashed) VALUES (u_email, u_username, u_password);
 END //
 DELIMITER ;
 
@@ -144,25 +144,17 @@ DELIMITER ;
 
 -- Edit Profile
 DELIMITER //
-CREATE PROCEDURE EditProfile(IN u_id INT, IN u_picture INT, IN u_name VARCHAR(15), IN u_bio VARCHAR(255), IN u_email VARCHAR(255), IN u_password VARCHAR(255))
+CREATE PROCEDURE EditProfile(IN u_id INT, IN u_picture_url VARCHAR(512), IN u_name VARCHAR(15), IN u_bio VARCHAR(255), IN u_email VARCHAR(255), IN u_password VARCHAR(255))
 BEGIN
-    UPDATE UserProfile SET user_profilepicture = u_picture, user_name = u_name, user_biography = u_bio, user_email = u_email, user_passwordhashed = u_password WHERE user_id = u_id;
-END //
-DELIMITER ;
-
--- View Profile
-DELIMITER //
-CREATE PROCEDURE ViewProfile(IN u_id INT)
-BEGIN
-    SELECT user_name, user_biography FROM UserProfile WHERE user_id = u_id;
+    UPDATE UserProfile SET user_profilepicture = u_picture_url, user_name = u_name, user_biography = u_bio, user_email = u_email, user_passwordhashed = u_password WHERE user_id = u_id;
 END //
 DELIMITER ;
 
 -- Create Location
 DELIMITER //
-CREATE PROCEDURE CreateLocation(IN u_id INT, IN loc_name VARCHAR(255), IN loc_desc VARCHAR(255), IN loc_tags JSON, IN loc_location JSON, IN loc_media INT)
+CREATE PROCEDURE CreateLocation(IN u_id INT, IN loc_name VARCHAR(255), IN loc_desc VARCHAR(255), IN loc_tags JSON, IN loc_location JSON, IN loc_media_url VARCHAR(512))
 BEGIN
-    INSERT INTO TravelSpots (submitted_by_user_id, travelspot_name, travelspot_info, travelspot_tag, travelspot_location, travelspot_media) VALUES (u_id, loc_name, loc_desc, loc_tags, loc_location, loc_media);
+    INSERT INTO TravelSpots (submitted_by_user_id, travelspot_name, travelspot_info, travelspot_tag, travelspot_location, travelspot_media) VALUES (u_id, loc_name, loc_desc, loc_tags, loc_location, loc_media_url);
 END //
 DELIMITER ;
 
@@ -182,10 +174,26 @@ BEGIN
 END //
 DELIMITER ;
 
--- Home Page Data
+-- Get Home Data
 DELIMITER //
 CREATE PROCEDURE GetHomeData()
 BEGIN
     SELECT * FROM TravelSpots ORDER BY travelspot_rating DESC LIMIT 10;
+END //
+DELIMITER ;
+
+-- View Profile
+DELIMITER //
+CREATE PROCEDURE ViewProfile(IN u_id INT)
+BEGIN
+    SELECT user_name, user_biography FROM UserProfile WHERE user_id = u_id;
+END //
+DELIMITER ;
+
+-- View Location
+DELIMITER //
+CREATE PROCEDURE ViewLocation(IN loc_id INT)
+BEGIN
+    SELECT travelspot_name, travelspot_info, travelspot_media, travelspot_location FROM TravelSpots WHERE travelspot_id = loc_id;
 END //
 DELIMITER ;
