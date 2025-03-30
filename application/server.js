@@ -7,18 +7,21 @@ app.use(cors());
 // app.use(express.json);
 // app.use(express.urlencoded({extended: true}));
 
+//TODO: update routes
 const userRouter = require('./server/routes/user');
-const baseapiRouter = require('./server/routes/base-api');
-const searchRouter = require('./server/routes/search');
+const iteneraryRouter = require('./server/routes/itinerary');
+const locationRouter = require('./server/routes/location');
+const postRouter = require('./server/routes/post');
+
 // const passRecRouter = require('./server/routes/password-recov');
 app.use('/api/users', userRouter);
-app.use('/api/search', searchRouter);
-app.use('/api', baseapiRouter);
+app.use('/api/itenerary', iteneraryRouter);
+app.use('/api/location', locationRouter);
+app.use('/api/post', postRouter);
 
-
-// app.listen(port, () => {
-//     console.log('Connected to port 8080');
-// });
+app.listen(port, () => {
+    console.log('Connected to port 8080');
+});
 
 // //To handle GET requests
 // app.get('', (req, res) => {
