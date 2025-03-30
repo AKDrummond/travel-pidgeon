@@ -5,29 +5,68 @@
 * string with what the function wants, and make sure there are no mysql 
 * injections. and then return whatever it returns.
 */
-const mysql = require('mysql');
-export function mysqlObj(){
-    //variables to hold information and variable to see if conenction is made
-  connected = false;
-  host ='';
-  user = '';
-  password = '';
-  database = '';
-  const connection = mysql.createConnection({
-    host: this.host,
-    user: this.user,
-    password: this.password,
-    database: this.database
-  });
+import mysql from 'mysql2';
+// const mysql = require('mysql2');
 
-    // function to make connection
-    //function to make a request
-    function put(){
+const pool = mysql.createPool({
+  host:'',
+  user:'root',
+  password:'',
+  database:'TravelPidgeon'
+}).promise();
 
-    }
-    
-    //function to put something in the database
-    function get(){
+const [result] = await pool.query('');
 
-    }
+export async function userLogIn(username) {
+  const [rows] = await pool.query(`
+    SELECT *
+    FROM Users
+    WHERE username = ?
+    `, username);
+  return rows;
+  
 }
+
+export async function createAccount(email, username, password){
+ const [result] = await pool.query(`
+  INSERT INTO Users (email, username, password_hash)
+  VALUES (?, ?, ?)
+  `,[email, username, password]);
+  return result; 
+}
+
+export async function viewProfile(userId) {
+  const [username] = await pool.query(`
+    SELECT * 
+    FROM users
+    WHERE user_id =?
+    `, userId);
+  
+  if(username == undefined){return undefined}
+  const [posts] = await pool.query(`
+    SELECT *
+    FROM Posts
+    WHERE user_id = ?
+    `, userId);
+
+  return {username, posts};
+}
+
+export async function editProfile(params) {
+  
+}
+
+export async function getLocation(locationid) {
+  const [locationInfo] = await pool.query(`
+    SELECT *
+    FROM Locations
+    WHERE location_id = ?
+    `, locationid);
+  return locationInfo;
+}
+
+export async function addLocation(name, desc, tags, location, media, session_id) {
+  
+}
+
+export default mysqlObj

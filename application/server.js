@@ -1,17 +1,22 @@
-const express = require('express');
+import express from 'express';
+// const express = require('express');
 const app = express();
 const port = process.env.PORT || 8080;
-const cors = require('cors');
+// const cors = require('cors');
 
-app.use(cors());
+// app.use(cors());
 // app.use(express.json);
 // app.use(express.urlencoded({extended: true}));
 
 //TODO: update routes
-const userRouter = require('./server/routes/user');
-const iteneraryRouter = require('./server/routes/itinerary');
-const locationRouter = require('./server/routes/location');
-const postRouter = require('./server/routes/post');
+import userRouter from './server/routes/user.js';
+// const userRouter = require('./server/routes/user');
+import iteneraryRouter from './server/routes/itinerary.js';
+// const iteneraryRouter = require('./server/routes/itinerary');
+import locationRouter from './server/routes/location.js';
+// const locationRouter = require('./server/routes/location');
+import postRouter from './server/routes/post.js';
+// const postRouter = require('./server/routes/post');
 
 // const passRecRouter = require('./server/routes/password-recov');
 app.use('/api/users', userRouter);

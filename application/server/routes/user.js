@@ -1,7 +1,9 @@
-const express = require('express');
+import express from 'express';// require('express');
 const router = express.Router();
-const bcrypt = require('bcrypt');
-const { mysqlObj } = require('../config/mysqlconnectoin');
+import bcrypt from 'bcrypt';
+// const bcrypt = require('bcrypt');
+import mysqlObj from '../config/mysqlconnectoin.js';
+// const mysqlObj  = require('../config/mysqlconnectoin');
 const saltRounds = 10;
 
 // Sign up 
@@ -10,17 +12,20 @@ const saltRounds = 10;
 router.post('/signup', async (req,res) => {
   const {email, password, username} = req.body;
   try {
-    const hashedPassword = await bcrypt.hash(password, saltRounds);
     bcrypt.genSalt(saltRounds, (error, salt)=>{
       if(error){
         res.sendStatus(500).send('Could not generate Salt').sendStatus();
-      }
-      bcrypt.hash(req.password, salt, (error, hashedPassword) => {
+      } 
+      bcrypt.hash(password, salt, (error, hashedPassword) => {
         if (error){
           res.sendStatus(500).send('Could not generate hash').sendStatus();
         }
         //add new user to database with information
         //-CALL SignUp(email, username, password_hash);  ⇒ creates new user 
+         const created = mysqlObj.createAccount(email, username, hashedPassword);
+         if(created == undefined){
+          res.sendStatus(500).send("Could not create account");
+         }
         ;
       });
     })
@@ -35,7 +40,7 @@ router.post('/signup', async (req,res) => {
 // POST /api/user/login
 // body: credentials
 // returns session info
-router.post('/login', async, (req, res) => {
+router.post('/login', async (req, res) => {
   //return session info
   const {username, password} = req.body;
   try {
@@ -43,9 +48,16 @@ router.post('/login', async, (req, res) => {
     //userInfo = info returned from mysql 
     //mysqlobject SELECT * FROM Users WHERE email = username
     //if not found
-    return res.status(404).send('User not found');
-    //const passwordMatch = await bcrypt.compare(password, user.password);
+    const userInfo = mysqlObj.userLogIn(username);
+    if(userInfo == undefined){
+      return res.status(404).send('User not found');
+    }
+    const passwordMatch = await bcrypt.compare(password, user.password);
     //if passwords match
+    if(passwordMatch == false){
+      res.status(400).send('Bad Credentials');
+    }
+    //TODO: FInish session info
     //send session info
     //There is express-session, not meant for production
     //There is also just making a cookie that has the info but 
@@ -67,8 +79,11 @@ router.post('/login', async, (req, res) => {
 // return username, posts, (add later: follows, following, bio, liked, saved)
 router.get("/:userId", (req,res) =>{
   //Return user info
-  console.log(`Passed user ID: ${req.params.userId}`);
-  res.send(`Passed user ID ${req.params.userId}`);
+  const retVal = mysqlObj.viewProfile(req.params.userId);
+  if(retVal == undefined){
+    res.status(404).send('Could not find user');
+  }
+  res.send(200).json(retVal);
 });
 
 // Edit profile
@@ -77,11 +92,13 @@ router.get("/:userId", (req,res) =>{
 router.put('/:userId', (req,res) =>{
   //Put passed vals into database
   console.log(`Passed user ID: ${req.params.userId}`);
-  res.send(`Passed user ID ${req.params.id}`);
+  
+
 });
 
 
 module.exports = router;
+export default user;
 
 // later
 // Home page

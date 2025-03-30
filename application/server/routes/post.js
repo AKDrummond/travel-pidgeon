@@ -1,4 +1,6 @@
-const express = require('express');
+import express from 'express';
+import post from './itinerary.js';
+// const express = require('express');
 const router = express.Router();
 
 //Create post
@@ -13,4 +15,5 @@ router.get('/search?=keyword', (req, res) => {
   //return locations based on location
 });
 
-module.exports = router;
+// module.exports = router;
+export default post;
