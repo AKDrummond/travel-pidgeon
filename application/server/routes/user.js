@@ -2,6 +2,8 @@ import express from 'express';// require('express');
 const app = express();
 const router = express.Router();
 import bcrypt from 'bcrypt';
+import jwt from 'jsonwebtoken';
+const privateKey = 'secretsecret';
 // const bcrypt = require('bcrypt');
 import {userLogIn, createAccount, viewProfile, getLocation, addLocation, editProfile} from '../config/mysqlconnectoin.js';
 // const mysqlObj  = require('../config/mysqlconnectoin');
@@ -31,7 +33,7 @@ router.post('/signup', async (req,res) => {
         //-CALL SignUp(email, username, password_hash);  ⇒ creates new user 
          const created = createAccount(email, username, hashedPassword);
          console.log(created);
-         if(created == undefined){
+         if(!created){
           console.log("Error Adding to database", created);
           return res.sendStatus(500);
          }
@@ -56,28 +58,29 @@ router.post('/login', async (req, res) => {
     //userInfo = info returned from mysql 
     //mysqlobject SELECT * FROM Users WHERE email = username
     //if not found
-    const userInfo = userLogIn(username);
-    if(userInfo == undefined){
+    const [userInfo] = await userLogIn(username);
+    if(!userInfo){
+      console.log("User ", username, " Not found");
       return res.sendStatus(404, 'User not found');
     }
-    const passwordMatch = await bcrypt.compare(password, user.password);
+
+    const passwordMatch = await bcrypt.compare(password, userInfo.password_hash);
     //if passwords match
-    if(passwordMatch == false){
-      res.sendStatus(400, 'Bad Credentials');
+    if(!passwordMatch){
+      console.log("Passwords does not match");
+      return res.sendStatus(400, 'Bad Credentials');
     }
     //TODO: FInish session info
     //send session info
-    //There is express-session, not meant for production
-    //There is also just making a cookie that has the info but 
-    //    it is also accessable/editable from the user\
-    //Maybe use a table to hold the session info, session id, user, date added
-    // the table would check the date added and delete the entry after some time
-    //There is also JWT
-    // res.status(200).send('Login success');
-
+    const token = jwt.sign({
+      userId:userInfo.user_id,
+      username:userInfo.username
+    }, privateKey,{expiresIn:'2h'});
+    console.log("User found! Right Credentials!!");
+    return res.status(200).json({token, message:"Good Luck"});
   } catch (error) {
    console.log(error);
-   res.sendStatus(500, 'Server error'); 
+   return res.sendStatus(500, 'Server error'); 
   }
   
 });

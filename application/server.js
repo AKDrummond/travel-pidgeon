@@ -5,8 +5,8 @@ const port = process.env.PORT || 8080;
 // const cors = require('cors');
 
 // app.use(cors());
-// app.use(express.json);
-// app.use(express.urlencoded({extended: true}));
+app.use(express.json());
+app.use(express.urlencoded({extended: true}));
 
 //TODO: update routes
 import userRouter from './server/routes/user.js';
@@ -19,7 +19,7 @@ import postRouter from './server/routes/post.js';
 // const postRouter = require('./server/routes/post');
 
 // const passRecRouter = require('./server/routes/password-recov');
-app.use('/api/users', userRouter);
+app.use('/api/user', userRouter);
 app.use('/api/itenerary', iteneraryRouter);
 app.use('/api/location', locationRouter);
 app.use('/api/post', postRouter);
