@@ -9,13 +9,13 @@ import mysql from 'mysql2';
 // const mysql = require('mysql2');
 
 const pool = mysql.createPool({
-  host:'',
+  host:'localhost',
   user:'root',
-  password:'',
+  password:'password',
   database:'TravelPidgeon'
 }).promise();
 
-const [result] = await pool.query('');
+// const [result] = await pool.query('');
 
 export async function userLogIn(username) {
   const [rows] = await pool.query(`
@@ -38,7 +38,7 @@ export async function createAccount(email, username, password){
 export async function viewProfile(userId) {
   const [username] = await pool.query(`
     SELECT * 
-    FROM users
+    FROM Users
     WHERE user_id =?
     `, userId);
   
@@ -69,4 +69,4 @@ export async function addLocation(name, desc, tags, location, media, session_id)
   
 }
 
-export default mysqlObj
+// export default mysqlObj

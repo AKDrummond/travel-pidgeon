@@ -1,7 +1,7 @@
 import express from 'express';
 // const express = require('express');
 const router = express.Router();
-import mysqlObj from '../config/mysqlconnectoin.js';
+import {addLocation, getLocation} from '../config/mysqlconnectoin.js';
 // const mysqlObj  = require('../config/mysqlconnectoin');
 
 // Create Locations
@@ -11,7 +11,7 @@ router.post('/location/create', (req, res) => {
     //verify session id
     //create post in database
   const {} = req.body
-  mysqlObj.addLocation()
+  addLocation()
 })
 
 // view location
@@ -19,12 +19,12 @@ router.post('/location/create', (req, res) => {
 // returns location name, media(images/video), created date, views, posted by, location, description, (later:  views, type, hours)
 router.get('/location/:locationid', (req, res) => {
   //return location info
-  const retVal = mysqlObj.getLocation(req.params.locationid);
+  const retVal = getLocation(req.params.locationid);
   if(retVal == undefined){
     res.status(404).send('Not Found');
   }
   res.status(200).json(retVal);
 })
 
-  module.exports = router;
-  export default location
+  // module.exports = router;
+  export default router

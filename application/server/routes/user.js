@@ -2,7 +2,7 @@ import express from 'express';// require('express');
 const router = express.Router();
 import bcrypt from 'bcrypt';
 // const bcrypt = require('bcrypt');
-import mysqlObj from '../config/mysqlconnectoin.js';
+import {userLogIn, createAccount, viewProfile, getLocation, addLocation, editProfile} from '../config/mysqlconnectoin.js';
 // const mysqlObj  = require('../config/mysqlconnectoin');
 const saltRounds = 10;
 
@@ -22,7 +22,7 @@ router.post('/signup', async (req,res) => {
         }
         //add new user to database with information
         //-CALL SignUp(email, username, password_hash);  ⇒ creates new user 
-         const created = mysqlObj.createAccount(email, username, hashedPassword);
+         const created = createAccount(email, username, hashedPassword);
          if(created == undefined){
           res.sendStatus(500).send("Could not create account");
          }
@@ -32,7 +32,7 @@ router.post('/signup', async (req,res) => {
     res.status(201).send('User added');
   }catch(error){
     console.log(error);
-    res.status(500).send('Error, could not create user');
+    res.sendStatus(500, 'Error, could not create user');
   }
 });
 
@@ -48,14 +48,14 @@ router.post('/login', async (req, res) => {
     //userInfo = info returned from mysql 
     //mysqlobject SELECT * FROM Users WHERE email = username
     //if not found
-    const userInfo = mysqlObj.userLogIn(username);
+    const userInfo = userLogIn(username);
     if(userInfo == undefined){
-      return res.status(404).send('User not found');
+      return res.sendStatus(304, 'User not found');
     }
     const passwordMatch = await bcrypt.compare(password, user.password);
     //if passwords match
     if(passwordMatch == false){
-      res.status(400).send('Bad Credentials');
+      res.sendStatus(400, 'Bad Credentials');
     }
     //TODO: FInish session info
     //send session info
@@ -69,7 +69,7 @@ router.post('/login', async (req, res) => {
 
   } catch (error) {
    console.log(error);
-   res.status(500).send('Server error'); 
+   res.sendStatus(500, 'Server error'); 
   }
   
 });
@@ -79,9 +79,9 @@ router.post('/login', async (req, res) => {
 // return username, posts, (add later: follows, following, bio, liked, saved)
 router.get("/:userId", (req,res) =>{
   //Return user info
-  const retVal = mysqlObj.viewProfile(req.params.userId);
+  const retVal = viewProfile(req.params.userId);
   if(retVal == undefined){
-    res.status(404).send('Could not find user');
+    res.sendStatus(404,'Could not find user');
   }
   res.send(200).json(retVal);
 });
@@ -97,8 +97,8 @@ router.put('/:userId', (req,res) =>{
 });
 
 
-module.exports = router;
-export default user;
+// module.exports = router;
+export default router
 
 // later
 // Home page
