@@ -5,25 +5,9 @@ const SignupPage = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [username, setUsername] = useState('');
-  const [code, setCode] = useState('');
-  const [sent, setSent] = useState(false);
-
-  const handleSendCode = async () => {
-    if (!email) {
-      alert('Please enter your email');
-      return;
-    }
-    try {
-      await axios.post('/api/sendVerificationCode', { email });
-      setSent(true);
-      alert('Verification code sent. Check your email.');
-    } catch (error) {
-      alert('Error sending verification code');
-    }
-  };
 
   const handleSignup = async () => {
-    if (!email || !password || !username || !code) {
+    if (!email || !password || !username) {
       alert('Please fill all fields');
       return;
     }
@@ -32,10 +16,10 @@ const SignupPage = () => {
       const response = await axios.post('/api/signup', {
         email,
         password,
-        username,
-        verificationCode: code,
+        username
       });
-      if (response.status === 200) {
+
+      if (response.status === 201) {
         alert('Signup successful!');
         window.location.href = '/login';
       } else {
@@ -43,6 +27,7 @@ const SignupPage = () => {
       }
     } catch (error) {
       alert('Error during signup');
+      console.error(error);
     }
   };
 
@@ -77,28 +62,11 @@ const SignupPage = () => {
           onChange={(e) => setPassword(e.target.value)}
         />
 
-        <div className="flex mb-3 w-full">
-          <input
-            className="p-2 rounded flex-grow"
-            placeholder="6-digit code"
-            type="text"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-          />
-          <button
-            className="ml-2 p-2 rounded bg-gray-500 text-white"
-            onClick={handleSendCode}
-            disabled={sent}
-          >
-            Send
-          </button>
-        </div>
-
         <button
           className="bg-gray-500 text-white p-2 rounded w-full"
           onClick={handleSignup}
         >
-          Next
+          Sign Up
         </button>
 
         <p className="text-sm mt-3">
