@@ -13,7 +13,7 @@ const SignupPage = () => {
     }
 
     try {
-      const response = await axios.post('/api/signup', {
+      const response = await axios.post('/api/user/signup', {
         email,
         password,
         username

@@ -32,6 +32,7 @@ export async function createAccount(email, username, password){
   INSERT INTO Users (email, username, password_hash)
   VALUES (?, ?, ?)
   `,[email, username, password]);
+  console.log(result);
   return result; 
 }
 

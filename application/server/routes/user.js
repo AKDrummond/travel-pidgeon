@@ -1,4 +1,5 @@
 import express from 'express';// require('express');
+const app = express();
 const router = express.Router();
 import bcrypt from 'bcrypt';
 // const bcrypt = require('bcrypt');
@@ -7,32 +8,39 @@ import {userLogIn, createAccount, viewProfile, getLocation, addLocation, editPro
 const saltRounds = 10;
 
 // Sign up 
-// POST  /api/signup
+// POST  /api/user/signup
 // body: email, password, username, and (add later: bio, profile picture).
 router.post('/signup', async (req,res) => {
+  // console.log(req);
   const {email, password, username} = req.body;
+  console.log("email:",email,"password",password,"username",username);
   try {
     bcrypt.genSalt(saltRounds, (error, salt)=>{
       if(error){
-        res.sendStatus(500).send('Could not generate Salt').sendStatus();
+        console.log("Error making Salt");
+        return res.sendStatus(500);
       } 
+      console.log("Salt made: ", salt);
       bcrypt.hash(password, salt, (error, hashedPassword) => {
+        console.log(error);
         if (error){
-          res.sendStatus(500).send('Could not generate hash').sendStatus();
+          console.log("Error creating hash");
+          return res.sendStatus(500);
         }
         //add new user to database with information
         //-CALL SignUp(email, username, password_hash);  ⇒ creates new user 
          const created = createAccount(email, username, hashedPassword);
+         console.log(created);
          if(created == undefined){
-          res.sendStatus(500).send("Could not create account");
+          console.log("Error Adding to database", created);
+          return res.sendStatus(500);
          }
-        ;
+        return res.sendStatus(200, 'User added');
       });
     })
-    res.status(201).send('User added');
   }catch(error){
     console.log(error);
-    res.sendStatus(500, 'Error, could not create user');
+    return res.sendStatus(500, 'Error, could not create user');
   }
 });
 
@@ -50,7 +58,7 @@ router.post('/login', async (req, res) => {
     //if not found
     const userInfo = userLogIn(username);
     if(userInfo == undefined){
-      return res.sendStatus(304, 'User not found');
+      return res.sendStatus(404, 'User not found');
     }
     const passwordMatch = await bcrypt.compare(password, user.password);
     //if passwords match
