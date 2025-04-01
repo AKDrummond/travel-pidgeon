@@ -1,5 +1,8 @@
-const express = require('express');
+// const express = require('express');
+import express from 'express';
 const router = express.Router();
+export const privateKey = 'secretsecret';
+
 
 //LATER
 // Forgot Password
@@ -10,4 +13,5 @@ router.put('/forgotpassword', (req, res) => {
     //Figure out how to reset password
   })
 
-module.exports = router;
+// module.exports = router;
+export default router

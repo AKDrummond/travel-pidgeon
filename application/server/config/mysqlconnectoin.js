@@ -37,20 +37,20 @@ export async function createAccount(email, username, password){
 }
 
 export async function viewProfile(userId) {
-  const [username] = await pool.query(`
+  const [user] = await pool.query(`
     SELECT * 
     FROM Users
     WHERE user_id =?
     `, userId);
   
-  if(username == undefined){return undefined}
+  if(user == undefined){return undefined}
   const [posts] = await pool.query(`
     SELECT *
     FROM Posts
     WHERE user_id = ?
     `, userId);
 
-  return {username, posts};
+  return {user, posts};
 }
 
 export async function editProfile(params) {
@@ -66,8 +66,10 @@ export async function getLocation(locationid) {
   return locationInfo;
 }
 
-export async function addLocation(name, desc, tags, location, media, session_id) {
-  
+export async function addLocation(name, desc, tags, location, media, userId) {
+  const [locationInfo] = await pool.query(`
+    INSERT INTO Locations (user_id, name, description, tags, location, media_url)
+    VALUES (?, ?, ?, ?, ?, ?)
+    `, [userId, name, desc, tags, location, media]);
+  return locationInfo;
 }
-
-// export default mysqlObj
