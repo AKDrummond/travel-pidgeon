@@ -1,7 +1,7 @@
 import express from 'express';
 // const express = require('express');
 const router = express.Router();
-import {addLocation, getLocation} from '../config/mysqlconnectoin.js';
+import {addLocation, getLocation, searchLocation} from '../config/mysqlconnectoin.js';
 import {privateKey, jwtDecoder} from './authentication.js';
 // const mysqlObj  = require('../config/mysqlconnectoin');
 
@@ -26,6 +26,23 @@ router.post('/create', async (req, res) => {
   }
   return res.sendStatus(200, "Created Location");
 })
+
+//Search
+//GET /api/location/search?keyword=
+//return locations based on tags, name
+router.get('/search', async (req, res) => {
+  const {keyword} = req.query;
+  console.log("Searching for: ", keyword);
+  let retVal = {};
+  try {
+    retVal = await searchLocation(keyword);
+  } catch (error) {
+    console.log(error);
+    return res.sendStatus(400, "Bad Formatting");
+  }
+  console.log(retVal);
+  return res.status(200).json({retVal});
+});
 
 // view location
 // GET /api/location/:locationid

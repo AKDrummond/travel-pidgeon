@@ -61,8 +61,28 @@ export async function createPost(userId, travelspotId, content, media) {
     return post;
 }
 
+export async function searchPost(keyword) {
+  const [posts] = await pool.query(`
+    SELECT * 
+    FROM Posts
+    WHERE post_content LIKE ?
+    `, [`%${keyword}%`]);
+  return posts;
+}
+
 export async function editProfile(params) {
   
+}
+
+export async function searchLocation(keyword) {
+  const [locations] = await pool.query(`
+    SELECT *
+    FROM Locations
+    WHERE tags LIKE ?
+    OR name LIKE ?
+    OR description LIKE ?
+    `, [`%${keyword}%`, `%${keyword}%`, `%${keyword}%`])
+  return locations;
 }
 
 export async function getLocation(locationid) {

@@ -1,6 +1,6 @@
 import express from 'express';
 import { jwtDecoder } from './authentication.js';
-import {createPost} from '../config/mysqlconnectoin.js';
+import {createPost, searchPost} from '../config/mysqlconnectoin.js';
 // import post from './itinerary.js';
 // const express = require('express');
 const router = express.Router();
@@ -37,11 +37,23 @@ router.post('/create', async (req, res) => {
 });
 
 // Search
-// GET /api/post/search?=keyword
-// return locations
-router.get('/search?=keyword', async (req, res) => {
-  //return locations based on location
-  
+// GET /api/post/search?keyword=
+// return posts
+router.get('/search', async (req, res) => {
+  //return posts based on post content
+  const {keyword} = req.query;
+  console.log("Searching for: ", keyword);
+  //Search db for keyword return result
+  let retVal= {}
+  try {
+    retVal = await searchPost(keyword);
+  } catch (error) {
+    console.log(error);
+    return res.sendStatus(400, "Bad Formatting");
+  }
+  console.log(retVal);
+  return res.status(200).json({retVal});
+  //return result with info
 });
 
 // module.exports = router;
