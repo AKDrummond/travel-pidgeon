@@ -2,8 +2,7 @@ import express from 'express';
 // const express = require('express');
 const router = express.Router();
 import {addLocation, getLocation} from '../config/mysqlconnectoin.js';
-import jwt from 'jsonwebtoken';
-import {privateKey} from './authentication.js';
+import {privateKey, jwtDecoder} from './authentication.js';
 // const mysqlObj  = require('../config/mysqlconnectoin');
 
 // Create Locations
@@ -12,21 +11,10 @@ import {privateKey} from './authentication.js';
 router.post('/create', async (req, res) => {
   console.log("Wanting to create location\nHeaders:\n", req.headers,"\nBody: \n", req.body);
     //verify session id
-    const authHeader = req.headers.authorization;
-    console.log("Authorization Header: ",authHeader);
-    // console.log("Authorization Header",authHeader);
-    if(!authHeader){
-      return res.sendStatus(401, "No Authentication");
-    }
-    let token = authHeader.split(" ")[1];
-    console.log("jwt token: ", token);
-    console.log("privateKey: ", privateKey);
-    try {
-      token =jwt.verify(token, privateKey);
-    } catch (error) {
-      return res.sendStatus(403, "Incorrect Authentication");
-    }
+    const token = await jwtDecoder(req.headers.authorization)
     if(!token){
+      return res.sendStatus(401, "No Authentication");
+    }else if(token == -1){
       return res.sendStatus(403, "Incorrect Authentication");
     }
     //create post in database
@@ -34,7 +22,7 @@ router.post('/create', async (req, res) => {
   const created = await addLocation(name, description, tags, location, media, token.userId);
   if(!created){
     console.log("Could not create location");
-    return res.sendStatus(400, "Could not create location");
+    return res.sendStatus(500, "Could not create location");
   }
   return res.sendStatus(200, "Created Location");
 })

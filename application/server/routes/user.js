@@ -29,7 +29,12 @@ router.post('/signup', async (req,res) => {
           console.log("Error creating hash");
           return res.sendStatus(500);
         }
-         const created = createAccount(email, username, hashedPassword);
+        try {
+          const created = createAccount(email, username, hashedPassword);
+        } catch (error) {
+          console.log(error);
+          return res.sendStatus(400, "Bad Formatting");
+        }
          console.log(created);
          if(!created){
           console.log("Error Adding to database", created);
@@ -106,6 +111,15 @@ router.put('/editProfile', (req,res) =>{
   console.log(`Passed user ID: ${req.params.userId}`);
   
 
+});
+
+//LATER
+// Forgot Password
+// PUT /api/authentication/forgotpassword
+// body: user email
+// trigger: password reset flow
+router.put('/forgotpassword', (req, res) => {
+  //Figure out how to reset password
 });
 
 

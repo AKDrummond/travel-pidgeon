@@ -53,6 +53,14 @@ export async function viewProfile(userId) {
   return {user, posts};
 }
 
+export async function createPost(userId, travelspotId, content, media) {
+  const [post] = await pool.query(`
+    INSERT INTO Posts (user_id, travelspot_id, post_content, post_media)
+    VALUES (?, ?, ?, ?)
+    `, [userId, travelspotId, content, media]);
+    return post;
+}
+
 export async function editProfile(params) {
   
 }
