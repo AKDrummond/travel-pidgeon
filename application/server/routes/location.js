@@ -42,14 +42,15 @@ router.post('/create', async (req, res) => {
 // view location
 // GET /api/location/:locationid
 // returns location name, media(images/video), created date, views, posted by, location, description, (later:  views, type, hours)
-router.get('/location/:locationid', (req, res) => {
+router.get('/:locationid', async (req, res) => {
   //return location info
   //Really similar to View Profile
-  const retVal = getLocation(req.params.locationid);
-  if(retVal == undefined){
-    res.status(404).send('Not Found');
+  let retVal = await getLocation(req.params.locationid);
+  [retVal] = retVal;
+  if(!retVal){
+    return res.status(404).send('Not Found');
   }
-  res.status(200).json(retVal);
+  return res.status(200).json({retVal});
 })
 
   // module.exports = router;
