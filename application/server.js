@@ -1,5 +1,9 @@
 import express from 'express';
 // const express = require('express');
+import path from 'path';
+import {fileURLToPath} from 'url';
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 const app = express();
 const port = process.env.PORT || 8080;
 // const cors = require('cors');
@@ -23,6 +27,12 @@ app.use('/api/user', userRouter);
 app.use('/api/itenerary', iteneraryRouter);
 app.use('/api/location', locationRouter);
 app.use('/api/post', postRouter);
+
+// app.use(express.static(path.join(__dirname, 'client/build')));
+app.use(express.static(path.join(__dirname, 'client/build')));
+app.get('*', (req, res) => {
+    res.sendFile(path.join(__dirname, './client/build', 'index.html'));
+});
 
 app.listen(port, () => {
     console.log('Connected to port 8080');

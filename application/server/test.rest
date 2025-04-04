@@ -1,5 +1,12 @@
-GET http://localhost:8080/1234
-POST http://localhost:8080/ HTTP/1.1
-header name: header value
+GET http://localhost:8080/1
 
-content
+POST http://localhost:8080/api/user/signup -H "Content-Type: application/json" -d '{"email":"test", "password":"test", "username":"test"}'
+
+POST http://localhost:8080/api/user/login HTTP/1.1
+Content-Type: : application/json
+
+{"email":"test", "username":"test", "password":"test"};
+
+POST http://localhost:8080/api/user/login -H "Content-Type: application/json" -d '{"email":"test", "password":"test","username":"test"}' 
+
+"token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsInVzZXJuYW1lIjoidGVzdCIsImlhdCI6MTc0MzQ1OTg3MywiZXhwIjoxNzQzNDY3MDczfQ.JH_doLYy_SU1_RrG5MkXR-7buVpe4CEx0yDCF8JM280"

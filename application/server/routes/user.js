@@ -25,12 +25,13 @@ router.post('/signup', async (req,res) => {
       console.log("Salt made: ", salt);
       bcrypt.hash(password, salt, (error, hashedPassword) => {
         console.log(error);
+        let created = '';
         if (error){
           console.log("Error creating hash");
           return res.sendStatus(500);
         }
         try {
-          const created = createAccount(email, username, hashedPassword);
+          created = createAccount(email, username, hashedPassword);
         } catch (error) {
           console.log(error);
           return res.sendStatus(400, "Bad Formatting");
