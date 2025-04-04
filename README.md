@@ -35,14 +35,11 @@ The following step should be performed by every student in the team, including t
 
    | Student  | Full Name            | SFSU Email            | GitHub Username      | Discord Username      |  Role(s)  | Contract Signed (Yes or No) |
    |:--------:|:--------------------:|:---------------------:|:--------------------:|:---------------------:|:---------:|:---------------------------:|
-   |    #1    | Kunj Sevak           | ksevak@sfsu.edu       | KunjSevak1919        |    kunj1919           | Team-lead,Software Architect |             Yes             |
-   |    #2    | Alexander Drummond   | adrummond@sfsu.edu    | AKDrummond           | XandersVoid           |Technical Writer|         Yes            |
-   |    #3    | Luca Morgan          | lmorgan3@sfsu.edu     | AglarEnGar           | maybya                |githubMaster|              Yes           |
-   |    #4    | Leonardo Marquez     | lmarquez5@sfsu.edu    | L-Marquez            | gamefren              |BackendLead|             Yes             |
-   |    #5    |    Eric Wu           | ewu9@sfsu.edu         |weric2020             | wardaddy69.           |Database Admin|             Yes            |
-   |    #6    | Kyle Cheng           | kcheng12@sfsu.edu     |  Kycheng03           |justkyle               |FrontendLead|             Yes            |
-   |    #7    |                      |                       |                      |                       |           |             No              |
-
+   |    #1    | Alexander Drummond   | adrummond@sfsu.edu    | AKDrummond           | XandersVoid           |Technical Writer|         Yes            |
+   |    #2    | Luca Morgan          | lmorgan3@sfsu.edu     | AglarEnGar           | maybya                |githubMaster|              Yes           |
+   |    #3    | Leonardo Marquez     | lmarquez5@sfsu.edu    | L-Marquez            | gamefren              |BackendLead|             Yes             |
+   |    #4    |    Eric Wu           | ewu9@sfsu.edu         |weric2020             | wardaddy69.           |Database Admin|             Yes            |
+   |    #5    | Kyle Cheng           | kcheng12@sfsu.edu     |  Kycheng03           |justkyle               |FrontendLead|             Yes            |
    - A role, in this course, indicates the main responsibility each student will handle, but **EVERY STUDENT** must 
      contribute to **ALL** aspects of the project and documentation for this course.
    - Below is a list of suggested roles that team members can take on. Note that roles can be changed during the 
