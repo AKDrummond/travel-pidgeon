@@ -1,5 +1,7 @@
 import express from 'express';
 // const express = require('express');
+import dotenv from 'dotenv';
+dotenv.config();
 import path from 'path';
 import {fileURLToPath} from 'url';
 const __filename = fileURLToPath(import.meta.url);
@@ -35,7 +37,7 @@ app.get('*', (req, res) => {
 });
 
 app.listen(port, () => {
-    console.log('Connected to port 8080');
+    console.log(`Connected to port ${port}`);
 });
 
 // //To handle GET requests
