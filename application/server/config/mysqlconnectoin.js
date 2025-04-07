@@ -9,10 +9,10 @@ import mysql from 'mysql2';
 // const mysql = require('mysql2');
 
 const pool = mysql.createPool({
-  host:'localhost',
-  user:'root',
-  password:'password',
-  database:'TravelPidgeon'
+  host: process.env.host || 'localhost',
+  user: process.env.user || 'root',
+  password: process.env.dbPassword || 'password',
+  database: process.env.dbName || 'TravelPidgeon'
 }).promise();
 
 // const [result] = await pool.query('');
