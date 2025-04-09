@@ -32,11 +32,11 @@ up to date with the latest information.
 
 # Enter the Database
 
-** Databse credentials **
+**Databse credentials**
 - username: admin01
 - password: BdA9zRdjOWlkKNoBLILJ
 
-** Endpoint **
+**Endpoint**
 ```
 team01-database.cr8ugwye8520.us-east-2.rds.amazonaws.com
 ```
