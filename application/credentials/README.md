@@ -32,10 +32,14 @@ up to date with the latest information.
 
 # Enter the Database
 
-Master username: admin01
-       password: BdA9zRdjOWlkKNoBLILJ
-endpoint: team01-database.cr8ugwye8520.us-east-2.rds.amazonaws.com
+** Databse credentials **
+- username: admin01
+- password: BdA9zRdjOWlkKNoBLILJ
 
+** Endpoint **
+```
+team01-database.cr8ugwye8520.us-east-2.rds.amazonaws.com
+```
 1. **Use MySql to enter the mysql-server set up on our backend**
     - Enter in this command:
         ```
