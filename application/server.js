@@ -23,7 +23,10 @@ import locationRouter from './server/routes/location.js';
 // const locationRouter = require('./server/routes/location');
 import postRouter from './server/routes/post.js';
 // const postRouter = require('./server/routes/post');
-
+app.use((req, res, next) => {
+    console.log(`${req}`);
+    next();
+});
 // const passRecRouter = require('./server/routes/password-recov');
 app.use('/api/user', userRouter);
 app.use('/api/itenerary', iteneraryRouter);
