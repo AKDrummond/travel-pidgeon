@@ -4,6 +4,7 @@ import Team from './pages/Team';
 import LoginPage from './pages/Login';
 import SignupPage from './pages/Signup';
 import SearchPage from './pages/Search';
+import HomePage from './pages/Home';
 
 function App() {
   return (
@@ -13,6 +14,7 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/search" element={<SearchPage />} />
+        <Route path='/home' element={<HomePage/>}></Route>
       </Routes>
     </Router>
   );

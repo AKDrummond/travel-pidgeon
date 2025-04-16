@@ -1,5 +1,4 @@
 import express from 'express';
-// const express = require('express');
 import dotenv from 'dotenv';
 dotenv.config();
 import path from 'path';
@@ -14,15 +13,10 @@ const port = process.env.PORT || 8080;
 app.use(express.json());
 app.use(express.urlencoded({extended: true}));
 
-//TODO: update routes
 import userRouter from './server/routes/user.js';
-// const userRouter = require('./server/routes/user');
 import iteneraryRouter from './server/routes/itinerary.js';
-// const iteneraryRouter = require('./server/routes/itinerary');
 import locationRouter from './server/routes/location.js';
-// const locationRouter = require('./server/routes/location');
 import postRouter from './server/routes/post.js';
-// const postRouter = require('./server/routes/post');
 
 // const passRecRouter = require('./server/routes/password-recov');
 app.use('/api/user', userRouter);
