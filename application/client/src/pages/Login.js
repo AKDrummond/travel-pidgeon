@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import axios from 'axios';
+import Header from './Header';
 import './Login.css';
 
 const LoginPage = () => {
@@ -13,9 +14,10 @@ const LoginPage = () => {
     }
 
     try {
-      const response = await axios.post('/api/login', { username, password });
+      const response = await axios.post('/api/user/login', { username, password });
 
       if (response.status === 200) {
+        localStorage.setItem('token', response.data.token);
         alert('Login successful!');
         window.location.href = '/home';
       } else {
@@ -31,34 +33,37 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="login-container">
-      <header className="header">
-        <img src="/logo.png" alt="Logo" className="logo" />
-      </header>
-      <div className="login-box">
-        <h2>Username</h2>
-        <input
-          className="input-field"
-          placeholder="Username"
-          type="text"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-        />
-        <input
-          className="input-field"
-          placeholder="Password"
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        <div className="forgot-password" onClick={handleForgotPassword}>
-  	  Forgot password?
+    <>
+      <Header />
+      <div className="login-container">
+        <div className="login-box">
+          <h2>Username</h2>
+          <input
+            className="input-field"
+            placeholder="Username"
+            type="text"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+          />
+          <input
+            className="input-field"
+            placeholder="Password"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          <div className="forgot-password" onClick={handleForgotPassword}>
+            Forgot password?
+          </div>
+          <button className="login-btn" onClick={handleLogin}>
+            Login
+          </button>
+          <p className="signup-link">
+            Don’t have an account? <a href="/signup">Sign Up</a>
+          </p>
         </div>
-        <button className="login-btn" onClick={handleLogin}>
-          Login
-        </button>
       </div>
-    </div>
+    </>
   );
 };
 
