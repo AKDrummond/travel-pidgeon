@@ -1,4 +1,3 @@
-//What is this file for??
 /*
 * This file is to make the connection to the database.
 * it will make the requests and puts, but I think it should just take a 
@@ -93,6 +92,14 @@ export async function getLocation(locationid) {
     FROM Locations
     WHERE location_id = ?
     `, locationid);
+  return locationInfo;
+}
+
+export async function getAllLocations() {
+  const [locationInfo] = await pool.query(`
+    SELECT *
+    FROM Locations
+    `);
   return locationInfo;
 }
 
