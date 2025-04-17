@@ -69,14 +69,26 @@ const HomePage = () => {
       <Header />
       <div className="styled-home">
         <div className="carousel">
-          <div className="carousel-image-wrapper">
-            <img src={getFirstImage(current.media_url) || fallbackimg} alt={current.name} className="carousel-img" />
+          <div
+            className="carousel-image-wrapper"
+            onClick={() => navigate(`/location/${current.location_id}`)}
+            style={{ cursor: 'pointer' }}
+          >
+            <img
+              src={getFirstImage(current.media_url) || fallbackimg}
+              alt={current.name}
+              className="carousel-img"
+            />
             <div className="carousel-overlay">
               <div className="carousel-text">
                 <h3>{current.name}</h3>
-                <p className="carousel-date">{new Date(current.created_at).toLocaleDateString()}</p>
+                <p className="carousel-date">
+                  {new Date(current.created_at).toLocaleDateString()}
+                </p>
                 <p className="carousel-desc">{current.description}</p>
-                <span className="carousel-tag">{(current.tags || '').split(',')[0]}</span>
+                <span className="carousel-tag">
+                  {(current.tags || '').split(',')[0]}
+                </span>
               </div>
             </div>
           </div>
@@ -86,7 +98,6 @@ const HomePage = () => {
             ))}
           </div>
         </div>
-
         <h2 className="section-title">Top Picks</h2>
 
         {categories.map(cat => (
