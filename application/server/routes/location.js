@@ -12,22 +12,28 @@ import {upload, uploadMedia} from '../config/mediaHandling.js';
 router.post('/create', upload.array("files"), async (req, res) => {
   // console.log("Wanting to create location\nHeaders:\n", req.headers,"\nBody: \n", req.body);
     //verify session id
+    // console.log("req.headers: ", req.headers);
     const token = await jwtDecoder(req.headers.authorization)
     if(!token){
       return res.sendStatus(401, "No Authentication");
     }else if(token == -1){
       return res.sendStatus(403, "Incorrect Authentication");
     }
+
     let results = null;
     let urls = null;
+    console.log("files", req.files);
     if(req.files){
+      console.log("Uploading media");
       results = await uploadMedia(req.files);
+      console.log("Results: ", results);
       if(!results){
         return res.sendStatus(500, "Could not upload media");
       }
-    }else{
       urls = results.map(file => file.Location).join(" ");
+      console.log("URL for Media: ", urls);
     }
+    console.log("URL for Media: ", urls);
     //create post in database
   const {name, description, tags, location, media} = req.body
   const created = await addLocation(name, description, tags, location, urls, token.userId);
