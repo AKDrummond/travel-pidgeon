@@ -15,14 +15,18 @@ router.post('/create', upload.array("files"), async (req, res) => {
   const token = await jwtDecoder(req.headers.authorization); //Comment to test
   let results = null;
   let urls = null;
+  console.log("files", req.files);
   if(req.files){
+    console.log("Uploading media");
     results = await uploadMedia(req.files);
+    console.log("Results: ", results);
     if(!results){
       return res.sendStatus(500, "Could not upload media");
     }
-  }else{
     urls = results.map(file => file.Location).join(" ");
+    console.log("URL for Media: ", urls);
   }
+  console.log("URL for Media: ", urls);
   //Also need to comment out if block to test
   if(!token){
     console.log("No Authentication");
