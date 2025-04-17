@@ -54,11 +54,6 @@ function App() {
       bio: 'I am in my last semester for Computer Science. I am more interested in the area of Cyber Security. I like the idea of knowing how to better protect myself against an attack and being able to share that information with my family and friends.',
       img: AboutLeonardo,
     },
-    {
-      name: 'Kunj Jigneshkumar Sevak',
-      bio: 'I am quite passionate about cars and aviation,but i also enjoy doing new tech projects and i want to become a full stack developer.',
-       img: AboutKunj,
-    },
   ];
 
   return (
