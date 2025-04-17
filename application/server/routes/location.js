@@ -3,13 +3,14 @@ import express from 'express';
 const router = express.Router();
 import {addLocation, getLocation, searchLocation} from '../config/mysqlconnectoin.js';
 import {privateKey, jwtDecoder} from './authentication.js';
+import {upload, uploadMedia} from '../config/mediaHandling.js';
 // const mysqlObj  = require('../config/mysqlconnectoin');
 
 // Create Locations
 // POST /api/location/create
 // body: name, description, tags, location, media(images/video), userId
-router.post('/create', async (req, res) => {
-  console.log("Wanting to create location\nHeaders:\n", req.headers,"\nBody: \n", req.body);
+router.post('/create', upload.array("files"), async (req, res) => {
+  // console.log("Wanting to create location\nHeaders:\n", req.headers,"\nBody: \n", req.body);
     //verify session id
     const token = await jwtDecoder(req.headers.authorization)
     if(!token){
@@ -17,9 +18,19 @@ router.post('/create', async (req, res) => {
     }else if(token == -1){
       return res.sendStatus(403, "Incorrect Authentication");
     }
+    let results = null;
+    let urls = null;
+    if(req.files){
+      results = await uploadMedia(req.files);
+      if(!results){
+        return res.sendStatus(500, "Could not upload media");
+      }
+    }else{
+      urls = results.map(file => file.Location).join(" ");
+    }
     //create post in database
   const {name, description, tags, location, media} = req.body
-  const created = await addLocation(name, description, tags, location, media, token.userId);
+  const created = await addLocation(name, description, tags, location, urls, token.userId);
   if(!created){
     console.log("Could not create location");
     return res.sendStatus(500, "Could not create location");

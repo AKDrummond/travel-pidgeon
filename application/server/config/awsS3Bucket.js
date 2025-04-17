@@ -21,6 +21,6 @@ export const s3Upload = async (files) => {
     size: f.size,
     hasBuffer: !!f.buffer
   })));
-  return await Promise.all(params.map(param => s3.upload(param).promise()))
+  return await Promise.all(params.map(param => s3.upload(param).promise()));
 }
 
