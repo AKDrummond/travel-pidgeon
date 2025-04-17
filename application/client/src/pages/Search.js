@@ -85,16 +85,24 @@ const SearchPage = () => {
         </div>
 
         <div className="results-grid">
-          {pagedLocations.map((loc) => (
-            <div
-              key={loc.location_id}
-              className="location-card"
-              onClick={() => navigate(`/location/${loc.location_id}`)}
-            >
-              <img src={loc.media_url} alt={loc.name} />
-              <div className="card-title">{loc.name}</div>
-            </div>
-          ))}
+          {pagedLocations.map((loc) => {
+            const mediaArray = loc.media_url?.split(' ').filter(Boolean) || [];
+            const firstImage = mediaArray.find((url) =>
+              /\.(jpg|jpeg|png|gif|webp)$/i.test(url)
+            );
+            const displayUrl = firstImage || '/fallback.jpg';
+
+            return (
+              <div
+                key={loc.location_id}
+                className="location-card"
+                onClick={() => navigate(`/location/${loc.location_id}`)}
+              >
+                <img src={displayUrl} alt={loc.name} />
+                <div className="card-title">{loc.name}</div>
+              </div>
+            );
+          })}
         </div>
 
         <div className="pagination-controls">
