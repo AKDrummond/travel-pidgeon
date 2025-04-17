@@ -5,7 +5,7 @@ import LoginPage from './pages/Login';
 import SignupPage from './pages/Signup';
 import SearchPage from './pages/Search';
 import HomePage from './pages/Home';
-import CreatePost from './pages/CreatePost';
+import CreateLocation from './pages/CreateLocation';
 import ViewLocation from './pages/ViewLocation';
 import NotFound from './pages/NotFound';
 
@@ -17,7 +17,7 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/search" element={<SearchPage />} />
-        <Route path="/CreatePost" element={<CreatePost />} />
+        <Route path="/CreateLocation" element={<CreateLocation />} />
         <Route path="/ViewLocation" element={<ViewLocation />} />
         <Route path="/Team" element={<TeamPage />} />
         <Route path='/home' element={<HomePage/>}></Route>
