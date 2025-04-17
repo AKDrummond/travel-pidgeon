@@ -9,14 +9,20 @@ const SignupPage = () => {
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
   const [isCodeValid, setIsCodeValid] = useState(false);
+  const [emailSent, setEmailSent] = useState(false);
 
   const handleCodeSend = () => {
-    if (code === '123456') {
-      alert('Code accepted! You can now complete signup.');
-      setIsCodeValid(true);
+    if (!emailSent) {
+      alert('📧 Verification code: 123456\n(This is a placeholder while email verification is WIP.)');
+      setEmailSent(true);
     } else {
-      alert('Invalid code.');
-      setIsCodeValid(false);
+      if (code === '123456') {
+        alert('✅ Code accepted! You can now complete signup.');
+        setIsCodeValid(true);
+      } else {
+        alert('❌ Invalid code. WIP – try typing 123456.');
+        setIsCodeValid(false);
+      }
     }
   };
 
@@ -25,14 +31,14 @@ const SignupPage = () => {
       alert('Please fill all fields correctly.');
       return;
     }
-  
+
     try {
       const response = await axios.post('/api/user/signup', {
         email,
         password,
         username,
       });
-  
+
       if (response.status === 200) {
         alert('Signup successful!');
         window.location.href = '/login';
@@ -79,7 +85,7 @@ const SignupPage = () => {
             onChange={(e) => setCode(e.target.value)}
           />
           <button className="send-btn" onClick={handleCodeSend}>
-            Send
+            {emailSent ? 'Verify' : 'Send Email'}
           </button>
         </div>
         <button
