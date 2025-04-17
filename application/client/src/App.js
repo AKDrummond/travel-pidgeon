@@ -19,8 +19,8 @@ function App() {
         <Route path="/search" element={<SearchPage />} />
         <Route path="/CreatePost" element={<CreatePost />} />
         <Route path="/ViewLocation" element={<ViewLocation />} />
-	<Route path="/NotFound" element={<NotFound />} />
         <Route path='/home' element={<HomePage/>}></Route>
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </Router>
   );
