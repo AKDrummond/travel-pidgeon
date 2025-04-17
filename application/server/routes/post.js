@@ -1,6 +1,7 @@
 import express from 'express';
 import { jwtDecoder } from './authentication.js';
 import {createPost, searchPost} from '../config/mysqlconnectoin.js';
+import {upload, uploadMedia} from '../config/mediaHandling.js';
 // import post from './itinerary.js';
 // const express = require('express');
 const router = express.Router();
@@ -9,9 +10,20 @@ const router = express.Router();
 //POST /api/post/create
 //body: user
 //Create 
-router.post('/create', async (req, res) => {
+router.post('/create', upload.array("files"), async (req, res) => {
   console.log("Creating Post: ", req.body);
-  const token = await jwtDecoder(req.headers.authorization);
+  const token = await jwtDecoder(req.headers.authorization); //Comment to test
+  let results = null;
+  let urls = null;
+  if(req.files){
+    results = await uploadMedia(req.files);
+    if(!results){
+      return res.sendStatus(500, "Could not upload media");
+    }
+  }else{
+    urls = results.map(file => file.Location).join(" ");
+  }
+  //Also need to comment out if block to test
   if(!token){
     console.log("No Authentication");
     return res.sendStatus(401, "No Authentication");
@@ -20,10 +32,10 @@ router.post('/create', async (req, res) => {
     return res.sendStatus(403, "Incorrect Authentication");
   }
   console.log("Authenticated Successfully");
-  const {travelspotId, content, media} = req.body;
+  const {travelspotId, content} = req.body;
   console.log("travelspotId: ", travelspotId);
   try {
-    const created = await createPost(token.userId, travelspotId, content, media);
+    const created = await createPost(token.userId, travelspotId, content, urls);
   } catch (error) {
     console.log(error);
     return res.sendStatus(400, "Bad Formatting");
