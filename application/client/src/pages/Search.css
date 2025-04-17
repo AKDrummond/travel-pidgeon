@@ -1,135 +1,92 @@
 body, html {
-    margin: 0; padding: 0;
-    font-family: Arial, sans-serif;
-    background-color: #f5f5f5;
-  }
-  
-  .search-container {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-  }
-  
-  .search-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px;
-    background-color: #b0b0b0;
-  }
-  
-  .logo, .profile-btn {
-    padding: 10px;
-    cursor: pointer;
-  }
-  
-  .search-bar input {
-    padding: 6px;
-    border-radius: 4px;
-    border: 1px solid #888;
-  }
-  
-  .search-main {
-    display: flex;
-    flex-direction: column;
-    padding: 15px;
-  }
-  
-  .filters {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 15px;
-  }
-  
-  .filters input, .filters select, .filters button {
-    padding: 6px;
-    border-radius: 4px;
-    border: 1px solid #ccc;
-  }
-  
-  .filters button {
-    background-color: #888;
-    color: white;
-    cursor: pointer;
-  }
-  
-  .results-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: 12px;
-  }
-  
-  .location-card {
-    background-color: #ccc;
-    border-radius: 6px;
-    overflow: hidden;
-    cursor: pointer;
-    transition: transform 0.2s ease-in-out;
-  }
-  
-  .location-card:hover {
-    transform: scale(1.05);
-  }
-  
-  .location-card img {
-    width: 100%;
-    height: 220px;
-    object-fit: cover;
-  }
-  
-  .card-title {
-    padding: 8px;
-    text-align: center;
-    font-weight: bold;
-  }
-  
-  .next-btn {
-    margin: 20px auto;
-    padding: 8px 20px;
-    background-color: #777;
-    color: white;
-    border: none;
-    cursor: pointer;
-    border-radius: 4px;
-  }
-  
-  .sidebar {
-    position: fixed;
-    right: 10px;
-    top: 80px;
-    width: 220px;
-    background-color: #ddd;
-    padding: 10px;
-    border-radius: 6px;
-  }
-  
-  .sidebar-tabs button {
-    padding: 6px;
-    width: 30%;
-    border: none;
-    background-color: #bbb;
-    margin-bottom: 8px;
-    cursor: pointer;
-    border-radius: 4px;
-  }
-  
-  .sidebar-item {
-    display: flex;
-    align-items: center;
-    margin-bottom: 8px;
-    cursor: pointer;
-  }
-  
-  .sidebar-item img {
-    width: 40px;
-    height: 40px;
-    border-radius: 4px;
-    margin: 0 6px;
-  }
-  
-  .rank {
-    font-weight: bold;
-    width: 20px;
-    text-align: center;
-  }
-  
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+  background-color: #f4f4f9;
+}
+
+.search-page {
+  padding: 80px 24px 24px; /* leave space for header */
+}
+
+.breadcrumb {
+  font-size: 14px;
+  margin-bottom: 12px;
+  color: #555;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.filters input,
+.filters select {
+  padding: 8px;
+  border-radius: 4px;
+  border: 1px solid #888;
+}
+
+.result-count {
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: #333;
+}
+
+.results-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.location-card {
+  background-color: #ccc;
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.2s;
+  text-align: center;
+}
+
+.location-card:hover {
+  transform: scale(1.03);
+}
+
+.location-card img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+}
+
+.card-title {
+  padding: 8px 6px;
+  font-size: 14px;
+  font-weight: bold;
+  color: #222;
+  background-color: #eee;
+}
+
+.pagination-controls {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+  gap: 20px;
+}
+
+.page-btn {
+  padding: 10px 24px;
+  background-color: #777;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.page-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

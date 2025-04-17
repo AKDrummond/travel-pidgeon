@@ -7,7 +7,7 @@ import SearchPage from './pages/Search';
 import HomePage from './pages/Home';
 import CreatePost from './pages/CreatePost';
 import ViewLocation from './pages/ViewLocation';
-
+import NotFound from './pages/NotFound';
 
 function App() {
   return (
@@ -19,6 +19,7 @@ function App() {
         <Route path="/search" element={<SearchPage />} />
         <Route path="/CreatePost" element={<CreatePost />} />
         <Route path="/ViewLocation" element={<ViewLocation />} />
+	<Route path="/NotFound" element={<NotFound />} />
         <Route path='/home' element={<HomePage/>}></Route>
       </Routes>
     </Router>
