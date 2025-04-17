@@ -1,6 +1,6 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import Team from './pages/Team';
+import TeamPage from './pages/Team';
 import LoginPage from './pages/Login';
 import SignupPage from './pages/Signup';
 import SearchPage from './pages/Search';
@@ -19,6 +19,7 @@ function App() {
         <Route path="/search" element={<SearchPage />} />
         <Route path="/CreatePost" element={<CreatePost />} />
         <Route path="/ViewLocation" element={<ViewLocation />} />
+        <Route path="/Team" element={<TeamPage />} />
         <Route path='/home' element={<HomePage/>}></Route>
         <Route path="*" element={<NotFound />} />
       </Routes>
