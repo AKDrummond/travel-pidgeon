@@ -18,7 +18,7 @@ function App() {
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/search" element={<SearchPage />} />
         <Route path="/CreateLocation" element={<CreateLocation />} />
-        <Route path="/ViewLocation" element={<ViewLocation />} />
+        <Route path="/location/:locationid" element={<ViewLocation />} />
         <Route path="/Team" element={<TeamPage />} />
         <Route path='/home' element={<HomePage/>}></Route>
         <Route path="*" element={<NotFound />} />

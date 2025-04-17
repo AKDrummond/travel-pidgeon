@@ -38,7 +38,7 @@ app.use((error, req, res, next) =>{
     //     console.log(error);
     // }
   console.log(error);
-  return res.sendStatus(500);
+  return res.sendStatus(400);
 })
 
 app.listen(port, () => {

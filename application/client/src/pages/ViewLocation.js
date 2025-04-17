@@ -12,7 +12,9 @@ const ViewLocation = () => {
     const fetchLocation = async () => {
       try {
         const res = await axios.get(`/api/location/${locationid}`);
-        setLocationData(res.data);
+        console.log(res.data.retVal);
+        console.log(res.data.retVal.media_url);
+        setLocationData(res.data.retVal);
       } catch (err) {
         console.error('Location not found');
         setLocationData(null);
@@ -33,7 +35,7 @@ const ViewLocation = () => {
   }
 
   const {
-    name, media, created_at, views, posted_by, location, description, tags,
+    name, media_url, created_at, views, posted_by, location, description, tags,
   } = locationData;
 
   return (
@@ -49,13 +51,25 @@ const ViewLocation = () => {
         </div>
 
         <div className="media-gallery">
-          {Array.isArray(media) && media.length > 0 ? (
-            media.map((url, idx) => (
-              <img key={idx} src={url} alt={`media-${idx}`} />
-            ))
-          ) : (
-            <p>No media available</p>
-          )}
+        {media_url && typeof media_url === 'string' ? (
+          media_url
+            .split(' ')
+            .filter(url => url.trim() !== '')
+            .map((url, idx) => {
+              if (url.match(/\.(jpeg|jpg|gif|png|webp)$/i)) {
+                return <img key={idx} src={url} alt={`media-${idx}`} />;
+              } else if (url.match(/\.(mp4|webm|ogg)$/i)) {
+                return (
+                  <video key={idx} controls width="100%">
+                    <source src={url} type="video/mp4" />
+                  </video>
+                );
+              }
+              return null;
+            })
+        ) : (
+          <p>No media available</p>
+        )}
         </div>
 
         <div className="location-tags">
