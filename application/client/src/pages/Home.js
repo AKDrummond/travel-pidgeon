@@ -1,90 +1,73 @@
-import React, { useEffect, useState, useRef } from 'react';
-import axios from 'axios';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
 import Header from './Header';
 import './Home.css';
 
+const categories = [
+  'Food', 'Park', 'Walk', 'View', 'Hiking',
+  'Nightlife', 'Cafe', 'Museum', 'Beach', 'Landmark'
+];
+
 const HomePage = () => {
-  const [featured, setFeatured] = useState([]);
-  const [topLocations, setTopLocations] = useState([]);
-  const [categories] = useState(['Food', 'Parks', 'Hiking', 'Nightlife']);
-  const [activeSlide, setActiveSlide] = useState(0);
-  const slideInterval = useRef(null);
+  const [locations, setLocations] = useState([]);
+  const [grouped, setGrouped] = useState({});
   const navigate = useNavigate();
 
   useEffect(() => {
-    axios.get('/api/location/search', { params: { keyword: 'featured' } })
-      .then((res) => setFeatured(res.data.retVal || []));
-    axios.get('/api/location/search', { params: { keyword: 'top' } })
-      .then((res) => setTopLocations(res.data.retVal || []));
+    axios.get('/api/location/everything')
+      .then(res => {
+        const all = res.data.retVal || [];
+        setLocations(all);
+        const catMap = {};
+        categories.forEach(cat => {
+          catMap[cat] = all.filter(loc =>
+            (loc.tags && loc.tags.toLowerCase().includes(cat.toLowerCase())) ||
+            (loc.name && loc.name.toLowerCase().includes(cat.toLowerCase())) ||
+            (loc.description && loc.description.toLowerCase().includes(cat.toLowerCase()))
+          );
+        });
+        setGrouped(catMap);
+      });
   }, []);
 
-  useEffect(() => {
-    slideInterval.current = setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % featured.length);
-    }, 5000);
-    return () => clearInterval(slideInterval.current);
-  }, [featured]);
+  const getFirstImage = (mediaStr) => {
+    const urls = mediaStr?.split(' ') || [];
+    return urls.find(url => url.match(/\.(jpg|jpeg|png|gif)$/i));
+  };
 
   return (
     <>
       <Header />
-      <div className="home-container">
-        <div className="main-content">
-          <div className="featured-carousel">
-            {featured.map((item, idx) => (
-              <img
-                key={item.location_id}
-                src={item.media_url}
-                alt={item.name}
-                className={idx === activeSlide ? 'active' : ''}
-              />
-            ))}
-          </div>
+      <div className="homepage styled-home">
+        <h2 className="section-title">Top Picks</h2>
 
-          <div className="categories">
-            {categories.map((cat) => (
-              <button key={cat} onClick={() => navigate(`/search?keyword=${cat}`)}>
-                {cat}
-              </button>
-            ))}
-          </div>
-
-          <div className="locations-grid">
-            {featured.map((loc) => (
-              <div
-                key={loc.location_id}
-                className="location-card"
-                onClick={() => navigate(`/location/${loc.location_id}`)}
-              >
-                <img src={loc.media_url} alt={loc.name} />
-                <div className="card-info">
-                  <span className="card-title">{loc.name}</span>
-                  <div className="card-tags">
-                    <span>{loc.type || 'Type'}</span>
-                    <span>{loc.distance || '0'} mi</span>
-                    <span>★ {loc.rating || '0'}</span>
-                  </div>
-                </div>
+        {categories.map(cat => (
+          grouped[cat]?.length > 0 && (
+            <div key={cat} className="category-block">
+              <div className="category-header">
+                <h3 className="category-title">{cat}</h3>
+                <button className="view-all" onClick={() => navigate(`/search?keyword=${encodeURIComponent(cat)}`)}>View All</button>
               </div>
-            ))}
-          </div>
-        </div>
-
-        <aside className="sidebar">
-          <h3>Top Locations</h3>
-          {topLocations.map((loc, idx) => (
-            <div
-              key={loc.location_id}
-              className="sidebar-item"
-              onClick={() => navigate(`/location/${loc.location_id}`)}
-            >
-              <span className="rank">{idx + 1}</span>
-              <img src={loc.media_url} alt={loc.name} />
-              <span className="sidebar-title">{loc.name}</span>
+              <div className="location-row">
+                {grouped[cat].slice(0, 4).map(loc => (
+                  <div
+                    key={loc.location_id}
+                    className="location-card styled-card"
+                    onClick={() => navigate(`/location/${loc.location_id}`)}
+                  >
+                    <img className="card-image" src={getFirstImage(loc.media_url) || '/fallback.jpg'} alt={loc.name} />
+                    <div className="card-title">{loc.name}</div>
+                  </div>
+                ))}
+              </div>
             </div>
-          ))}
-        </aside>
+          )
+        ))}
+
+        <div className="footer-button">
+          <button className="search-btn" onClick={() => navigate('/search')}>Search</button>
+        </div>
       </div>
     </>
   );
