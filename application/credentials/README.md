@@ -27,7 +27,7 @@ up to date with the latest information.
     - Please then run this command and follow the prompt:
       
         ```
-        ssh -i "Javascript-deploy-key.pem" ubuntu@ec2-3-19-69-134.us-east-2.compute.amazonaws.com
+        ssh -i "Javascript-deploy-key.pem" ubuntu@ec2-18-218-71-140.us-east-2.compute.amazonaws.com
         ```
 
 # Enter the Database
