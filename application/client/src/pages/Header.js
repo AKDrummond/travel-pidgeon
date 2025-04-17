@@ -14,34 +14,51 @@ const Header = () => {
     }
   };
 
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    navigate('/login');
+  };
+
   return (
     <header className="header">
-      <div className="header-left" onClick={() => navigate('/home')}>
-        <img src={logo} alt="Logo" className="logo" />
-      </div>
-      <div className="header-center">
-        <input
-          type="text"
-          className="search-bar"
-          placeholder="Search..."
-          value={searchText}
-          onChange={(e) => setSearchText(e.target.value)}
-          onKeyDown={handleSearch}
-        />
-      </div>
-      <div className="header-right">
-        {isLoggedIn ? (
-          <img
-            src="/profile-pic.png"
-            alt="Profile"
-            className="profile-pic"
-            onClick={() => navigate('/profile')}
+      <div className="header-container">
+        <div className="header-left">
+          <img src={logo} alt="Logo" className="logo" onClick={() => navigate('/home')} />
+          {isLoggedIn && (
+            <button className="create-btn" onClick={() => navigate('/createlocation')}>
+              +
+            </button>
+          )}
+        </div>
+        <div className="header-center">
+          <input
+            type="text"
+            className="search-bar"
+            placeholder="Search..."
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
+            onKeyDown={handleSearch}
           />
-        ) : (
-          <button className="login-btn" onClick={() => navigate('/login')}>
-            Login
-          </button>
-        )}
+        </div>
+        <div className="header-right">
+          {isLoggedIn ? (
+            <>
+              <button className="logout-btn" onClick={handleLogout}>
+                Logout
+              </button>
+              <img
+                src="/profile-pic.png"
+                alt="Profile"
+                className="profile-pic"
+                onClick={() => navigate('/profile')}
+              />
+            </>
+          ) : (
+            <button className="login-btn" onClick={() => navigate('/login')}>
+              Login
+            </button>
+          )}
+        </div>
       </div>
     </header>
   );

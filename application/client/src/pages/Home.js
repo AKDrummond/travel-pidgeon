@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import Header from './Header';
+import fallbackimg from './fallback.png';
 import './Home.css';
 
 const categories = [
@@ -9,60 +10,104 @@ const categories = [
   'Nightlife', 'Cafe', 'Museum', 'Beach', 'Landmark'
 ];
 
+const fallbackLocation = {
+  location_id: 'fallback',
+  name: 'Sample Location',
+  description: 'A sample description of the location for preview.',
+  created_at: new Date().toISOString(),
+  tags: 'Sample',
+  media_url: fallbackimg,
+};
+
 const HomePage = () => {
-  const [locations, setLocations] = useState([]);
   const [grouped, setGrouped] = useState({});
+  const [carouselLoc, setCarouselLoc] = useState(Array(5).fill(fallbackLocation));
+  const [carouselIndex, setCarouselIndex] = useState(0);
   const navigate = useNavigate();
 
   useEffect(() => {
     axios.get('/api/location/everything')
       .then(res => {
         const all = res.data.retVal || [];
-        setLocations(all);
         const catMap = {};
         categories.forEach(cat => {
-          catMap[cat] = all.filter(loc =>
+          const matches = all.filter(loc =>
             (loc.tags && loc.tags.toLowerCase().includes(cat.toLowerCase())) ||
             (loc.name && loc.name.toLowerCase().includes(cat.toLowerCase())) ||
             (loc.description && loc.description.toLowerCase().includes(cat.toLowerCase()))
           );
+          const placeholders = Array(Math.max(0, 5 - matches.length)).fill(fallbackLocation);
+          catMap[cat] = [...matches, ...placeholders].slice(0, 5);
         });
         setGrouped(catMap);
+        const fallback = Array(5).fill(fallbackLocation);
+        setCarouselLoc(all.length > 0 ? all.slice(0, 5) : fallback);
+      })
+      .catch(() => {
+        const fallbackGrouped = Object.fromEntries(categories.map(c => [c, Array(5).fill(fallbackLocation)]));
+        setGrouped(fallbackGrouped);
+        setCarouselLoc(Array(5).fill(fallbackLocation));
       });
   }, []);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCarouselIndex(i => (i + 1) % carouselLoc.length);
+    }, 4000);
+    return () => clearInterval(interval);
+  }, [carouselLoc]);
 
   const getFirstImage = (mediaStr) => {
     const urls = mediaStr?.split(' ') || [];
     return urls.find(url => url.match(/\.(jpg|jpeg|png|gif)$/i));
   };
 
+  const current = carouselLoc[carouselIndex] || fallbackLocation;
+
   return (
     <>
       <Header />
-      <div className="homepage styled-home">
+      <div className="styled-home">
+        <div className="carousel">
+          <div className="carousel-image-wrapper">
+            <img src={getFirstImage(current.media_url) || fallbackimg} alt={current.name} className="carousel-img" />
+            <div className="carousel-overlay">
+              <div className="carousel-text">
+                <h3>{current.name}</h3>
+                <p className="carousel-date">{new Date(current.created_at).toLocaleDateString()}</p>
+                <p className="carousel-desc">{current.description}</p>
+                <span className="carousel-tag">{(current.tags || '').split(',')[0]}</span>
+              </div>
+            </div>
+          </div>
+          <div className="carousel-dots">
+            {carouselLoc.map((_, i) => (
+              <span key={i} className={i === carouselIndex ? 'dot active' : 'dot'}></span>
+            ))}
+          </div>
+        </div>
+
         <h2 className="section-title">Top Picks</h2>
 
         {categories.map(cat => (
-          grouped[cat]?.length > 0 && (
-            <div key={cat} className="category-block">
-              <div className="category-header">
-                <h3 className="category-title">{cat}</h3>
-                <button className="view-all" onClick={() => navigate(`/search?keyword=${encodeURIComponent(cat)}`)}>View All</button>
-              </div>
-              <div className="location-row">
-                {grouped[cat].slice(0, 4).map(loc => (
-                  <div
-                    key={loc.location_id}
-                    className="location-card styled-card"
-                    onClick={() => navigate(`/location/${loc.location_id}`)}
-                  >
-                    <img className="card-image" src={getFirstImage(loc.media_url) || '/fallback.jpg'} alt={loc.name} />
-                    <div className="card-title">{loc.name}</div>
-                  </div>
-                ))}
-              </div>
+          <div key={cat} className="category-block">
+            <div className="category-header">
+              <h3>{cat}</h3>
+              <button className="view-all" onClick={() => navigate(`/search?keyword=${encodeURIComponent(cat)}`)}>View All</button>
             </div>
-          )
+            <div className="location-row">
+              {(grouped[cat] || []).map((loc, i) => (
+                <div
+                  key={`${loc.location_id}-${i}`}
+                  className="location-card"
+                  onClick={() => navigate(`/location/${loc.location_id}`)}
+                >
+                  <img className="card-image" src={getFirstImage(loc.media_url) || fallbackimg} alt={loc.name} />
+                  <div className="card-title">{loc.name}</div>
+                </div>
+              ))}
+            </div>
+          </div>
         ))}
 
         <div className="footer-button">

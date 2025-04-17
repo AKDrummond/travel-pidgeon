@@ -1,34 +1,97 @@
-body, html {
+.carousel {
+  width: 95%;
+  max-width: 800px;
+  margin: 100px auto 40px;
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.carousel-image-wrapper {
+  position: relative;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+.carousel-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.carousel-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0));
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 20px;
+  max-width: 60%;
+}
+
+.carousel-text h3 {
+  font-size: 1.8rem;
   margin: 0;
-  padding: 0;
-  font-family: Arial, sans-serif;
-  background-color: #e0e0e0;
 }
 
-.styled-home {
-  padding: 80px 20px 20px; /* space for header */
+.carousel-date {
+  font-size: 0.9rem;
+  opacity: 0.8;
 }
 
-.section-title {
-  font-size: 1.5rem;
-  margin: 20px 0;
-  padding-left: 10px;
-  font-weight: bold;
+.carousel-desc {
+  margin: 10px 0;
+  font-size: 1rem;
+  max-width: 90%;
+}
+
+.carousel-tag {
+  background-color: #4CAF50;
+  color: white;
+  padding: 4px 10px;
+  border-radius: 5px;
+  display: inline-block;
+  margin-top: 8px;
+}
+
+.carousel-dots {
+  text-align: center;
+  margin-top: 8px;
+}
+
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin: 0 3px;
+  border-radius: 50%;
+  background-color: #ccc;
+}
+
+.dot.active {
+  background-color: #666;
 }
 
 .category-block {
-  margin-bottom: 30px;
-  background-color: #f0f0f0;
-  padding: 10px;
-  border-radius: 10px;
+  margin-bottom: 40px;
+  padding: 0 5%;
 }
 
 .category-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 10px;
-  margin-bottom: 10px;
+  padding: 10px 0;
+  background-color: #bca9dd;
+  color: white;
+  font-weight: bold;
+  border-radius: 8px;
+  padding-left: 12px;
+  padding-right: 12px;
 }
 
 .view-all {
@@ -47,17 +110,20 @@ body, html {
 
 .location-row {
   display: flex;
-  gap: 10px;
+  flex-wrap: nowrap;
   overflow-x: auto;
-  padding: 0 10px 10px;
+  gap: 12px;
+  padding: 10px 5%;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .location-card {
   flex: 0 0 auto;
+  width: 160px;
   background-color: white;
   border-radius: 8px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-  width: 160px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
   cursor: pointer;
   transition: transform 0.2s;
 }
@@ -68,7 +134,7 @@ body, html {
 
 .card-image {
   width: 100%;
-  height: 120px;
+  height: 200px;
   object-fit: cover;
   border-top-left-radius: 8px;
   border-top-right-radius: 8px;
@@ -84,22 +150,42 @@ body, html {
   text-overflow: ellipsis;
 }
 
-.footer-button {
-  display: flex;
-  justify-content: center;
-  margin-top: 30px;
-}
+@media (max-width: 768px) {
+  .carousel-overlay {
+    max-width: 80%;
+    padding: 12px;
+  }
 
-.search-btn {
-  padding: 10px 20px;
-  background-color: #9986c0;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-size: 1rem;
-  cursor: pointer;
-}
+  .carousel-text h3 {
+    font-size: 1.2rem;
+  }
 
-.search-btn:hover {
-  background-color: #7b69a6;
+  .carousel-desc {
+    font-size: 0.9rem;
+  }
+
+  .location-card {
+    width: 140px;
+  }
+
+  .card-image {
+    height: 180px;
+  }
+
+  .category-header {
+    background-color: #b9a9d2;
+    padding: 6px 12px;
+    border-radius: 10px;
+    margin: 20px 5% 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1rem;
+    font-weight: bold;
+  }
+  
+
+  .view-all {
+    align-self: flex-end;
+  }
 }
