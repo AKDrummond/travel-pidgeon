@@ -63,7 +63,7 @@ project. It is crucial to ensure that the URL is always functional and accessibl
 
    |      Team Alias       |     Name of the Project     |     URL of the Project      | Decision-Making Policy (Consensus or Majority Rule) |
    |:---------------------:|:---------------------------:|:---------------------------:|:---------------------------------------------------:|
-   |            KELLAK           |          TravelPidgeon             |            ec2-18-218-71-140.us-east-2.compute.amazonaws.com             |           Majority Rule                                      |
+   |            KELLAK           |          TravelPidgeon             |            ec2-3-145-116-32.us-east-2.compute.amazonaws.com             |           Majority Rule                                      |
 
 
 **Important:** Remember to complete the copyright section at the bottom.
