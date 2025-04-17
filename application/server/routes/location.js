@@ -1,7 +1,7 @@
 import express from 'express';
 // const express = require('express');
 const router = express.Router();
-import {addLocation, getLocation, searchLocation} from '../config/mysqlconnectoin.js';
+import {addLocation, getLocation, searchLocation, getAllLocations} from '../config/mysqlconnectoin.js';
 import {privateKey, jwtDecoder} from './authentication.js';
 import {upload, uploadMedia} from '../config/mediaHandling.js';
 // const mysqlObj  = require('../config/mysqlconnectoin');
@@ -54,6 +54,21 @@ router.get('/search', async (req, res) => {
   console.log(retVal);
   return res.status(200).json({retVal});
 });
+
+//Get All locations
+//GET /api/location/everything
+//return all locations in database
+//Will need to adjust when Database grows
+router.get('/everything', async (req, res) => {
+  let retVal = {};
+  try {
+    retVal = await getAllLocations();
+    return res.status(200).json({retVal});
+  } catch (error) {
+    console.log(error);
+    return res.sendStatus(500, "Could not get everything :(");
+  }
+})
 
 // view location
 // GET /api/location/:locationid
