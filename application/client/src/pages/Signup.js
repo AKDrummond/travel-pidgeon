@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 import './Signup.css';
+import Header from './Header';
 
 const SignupPage = () => {
+  const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
@@ -19,19 +21,19 @@ const SignupPage = () => {
   };
 
   const handleSignup = async () => {
-    if (!email || !password || !code || !isCodeValid) {
+    if (!email || !password || !username || !code || !isCodeValid) {
       alert('Please fill all fields correctly.');
       return;
     }
-
+  
     try {
       const response = await axios.post('/api/user/signup', {
         email,
         password,
-        code,
+        username,
       });
-
-      if (response.status === 201) {
+  
+      if (response.status === 200) {
         alert('Signup successful!');
         window.location.href = '/login';
       } else {
@@ -44,9 +46,7 @@ const SignupPage = () => {
 
   return (
     <div className="signup-container">
-      <header className="header">
-        <img src="/logo.png" alt="Logo" className="logo" />
-      </header>
+      <Header />
       <div className="signup-box">
         <h2>Signup</h2>
         <input
@@ -55,6 +55,13 @@ const SignupPage = () => {
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
+        />
+        <input
+          className="input-field"
+          placeholder="Username"
+          type="text"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
         />
         <input
           className="input-field"
