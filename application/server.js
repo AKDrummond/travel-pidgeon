@@ -17,18 +17,29 @@ import userRouter from './server/routes/user.js';
 import iteneraryRouter from './server/routes/itinerary.js';
 import locationRouter from './server/routes/location.js';
 import postRouter from './server/routes/post.js';
+import mediaHandling from './server/config/mediaHandling.js';
+import { MulterError } from 'multer';
 
 // const passRecRouter = require('./server/routes/password-recov');
 app.use('/api/user', userRouter);
 app.use('/api/itenerary', iteneraryRouter);
 app.use('/api/location', locationRouter);
 app.use('/api/post', postRouter);
+app.use('/api/media', mediaHandling);
 
 // app.use(express.static(path.join(__dirname, 'client/build')));
 app.use(express.static(path.join(__dirname, 'client/build')));
 app.get('*', (req, res) => {
     res.sendFile(path.join(__dirname, './client/build', 'index.html'));
 });
+
+app.use((error, req, res, next) =>{
+    // if(error instanceof MulterError){
+    //     console.log(error);
+    // }
+  console.log(error);
+  return res.sendStatus(500);
+})
 
 app.listen(port, () => {
     console.log(`Connected to port ${port}`);
