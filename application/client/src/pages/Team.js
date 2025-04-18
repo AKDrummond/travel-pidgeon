@@ -18,7 +18,7 @@ import AboutEric from '../images/AboutEric.jpg';
 import AboutKyle from '../images/AboutKyle.png';
 import AboutAlexander from '../images/AboutAlexander.png';
 import AboutLeonardo from '../images/AboutLeonardo.jpg';
- import AboutKunj from '../images/AboutKunj.jpeg';
+// import AboutKunj from '../images/AboutKunj.jpeg';
 
 /**
  * Renders a structured list of team members with images, names, and bios.
