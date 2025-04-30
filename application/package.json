@@ -7,7 +7,7 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node server.js",
-    "rebuild": "cd client/ \n npm run build \n cd ..\n "
+    "rebuild": "cd client/ && npm run build && cd ..\n "
   },
   "author": "",
   "license": "ISC",

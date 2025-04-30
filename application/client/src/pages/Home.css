@@ -86,8 +86,8 @@
   justify-content: space-between;
   align-items: center;
   padding: 10px 0;
-  background-color: #88c0d0;
-  color: white;
+  background-color: #d8dee9;
+  color: black;
   font-weight: bold;
   border-radius: 8px;
   padding-left: 12px;
@@ -95,7 +95,7 @@
 }
 
 .view-all {
-  background-color: #9986c0;
+  background-color: #3b4252;
   color: white;
   border: none;
   border-radius: 6px;
@@ -105,7 +105,7 @@
 }
 
 .view-all:hover {
-  background-color: #7b69a6;
+  background-color: #2e3440;
 }
 
 .location-row {
@@ -173,7 +173,7 @@
   }
 
   .category-header {
-    background-color: #b9a9d2;
+    background-color: #d8dee9;
     padding: 6px 12px;
     border-radius: 10px;
     margin: 20px 5% 10px;
