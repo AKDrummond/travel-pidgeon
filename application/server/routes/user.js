@@ -5,7 +5,8 @@ import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import {jwtDecoder, privateKey} from './authentication.js';
 // const bcrypt = require('bcrypt');
-import {userLogIn, createAccount, updatePass, updateEmail, viewProfile, getLocation, addLocation, editProfile} from '../config/mysqlconnectoin.js';
+import {userLogIn, createAccount, updatePass, updateEmail, viewProfile, getLocation, addLocation, editProfile, updateProfile} from '../config/mysqlconnectoin.js';
+import { upload, uploadMedia } from '../config/mediaHandling.js';
 // const mysqlObj  = require('../config/mysqlconnectoin');
 const saltRounds = 10;
 
@@ -146,7 +147,7 @@ router.put('/chgpassword', async (req, res) => {
         let updated = '';
         try {
           //Update DB
-          updated = await updatePass(hashedPassword);
+          updated = await updatePass(hashedPassword, token.userId);
         } catch (error) {
           console.log("Error Updating password");
           return res.sendStatus(500);
@@ -186,7 +187,7 @@ router.put('/chgemail', async (req, res) => {
   //Authenticated Correctly. Update Email
   let success = '';
   try {
-    success = await updateEmail(newEmail);
+    success = await updateEmail(newEmail, token.userId);
   } catch (error) {
     console.log(error);
     return res.sendStatus(500, "Error Updating Email");
@@ -216,18 +217,64 @@ router.put('/bioupdate', async (req,res) => {
   console.log("Authenticated Successfully");
   //Signed in. Update Bio
   
-
+  
 })
 
 //Later
 // Edit profile
 // PUT /api/user/create/:userid
-// body: profile picture, name, bio, email, and/or password
-router.put('/editProfile', (req,res) =>{
-  //Put passed vals into database
-  console.log(`Passed user ID: ${req.params.userId}`);
+// body: picture, username, bio
+router.put('/editProfile', upload.single("picture"), async (req,res) =>{
+  //Will be passed name, profile picture, bio
+  const {username, bio} = req.body;
+  const token = await jwtDecoder(req.headers.authorization);
+  if(!token){
+    console.log("No Authentication");
+    return res.sendStatus(401, "No Authentication");
+  }else if(token == -1){
+    console.log("Incorrect Authentication");
+    return res.sendStatus(403, "Incorrect Authentication");  
+  }
+  console.log("Authenticated Successfully");
   
-
+  //Do they exist? Pull from database and get old pp url
+  //SELECT from database
+  let tempUsr = '';
+  try {
+    tempUsr = await viewProfile(token.userId);
+  } catch (error) {
+    console.log("User doesn't exist\n",error);
+    return res.sendStatus(400, "Bad Request");
+  }
+  const userProfile = tempUsr;
+  //store pp url
+  //If new picture, upload picture
+  let result, url = '';
+  if(req.picture){
+    try {
+      result = await uploadMedia(req.picture);
+      console.log("Result: ", result);
+      url = result.filter.Location
+    } catch (error) {
+      console.log("Couldn't upload new Profile Picture");
+      res.sendStatus(500, "Could not upload media");
+    }
+  }else{
+    url = tempUsr.profile_picture_url;
+  }
+  //Put passed vals into database
+  let success = '';
+  try {
+    success = updateProfile(username, bio, url, token.userId);
+    if(!success){
+      console.log("Error updating Profile");
+      return res.sendStatus(500);
+    }
+  } catch (error) {
+    console.log("Couldn't update Profile\n", error);
+    return res.sendStatus(500, "Could not update Profile");
+  }
+  return res.sendStatus(200, "Updated");
 });
 
 //LATER

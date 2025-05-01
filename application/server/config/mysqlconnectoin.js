@@ -42,7 +42,7 @@ export async function updatePass(password, user_id){
     UPDATE Users (password_hash)
     VALUES (?)
     WHERE user_id = (?)
-    `, [password]);
+    `, [password, user_id]);
   console.log(result);
   return result;
 }
@@ -52,17 +52,17 @@ export async function updateEmail(email, user_id) {
     UPDATE Users (email)
     VALUES (?)
     WHERE user_id = (?)
-    `, [email]);
+    `, [email, user_id]);
   console.log(result);
   return result;
 }
 
-export async function updateBio(bio, user_id) {
+export async function updateProfile(username,bio, url, user_id) {
   const [result] = await pool.query(`
-    UPDATE Users (bio)
+    UPDATE Users (username, bio, profile_picture_url)
     VALUES (?)
     WHERE user_id = (?)
-    `, [bio, user_id]);
+    `, [username, bio, url, user_id]);
   console.log(result);
   return result;
 }
