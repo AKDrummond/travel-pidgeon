@@ -1,49 +1,45 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import axios from 'axios';
-import './CreateLocation.css';
 import Header from './Header';
+import Footer from './Footer';
+import './CreateLocation.css';
 
 const CreateLocation = () => {
   const [mediaFiles, setMediaFiles] = useState([]);
-  const [previewUrls, setPreviewUrls] = useState([]);
+  const [currentMediaIndex, setCurrentMediaIndex] = useState(0);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [tags, setTags] = useState('');
   const [location, setLocation] = useState('');
 
-  const handleMediaChange = (e) => {
+  const fileInputRef = useRef();
+
+  const handleMediaUpload = (e) => {
     const files = Array.from(e.target.files);
-    setMediaFiles(files);
-    setPreviewUrls(files.map((file) => URL.createObjectURL(file)));
+    setMediaFiles((prevFiles) => [...prevFiles, ...files]);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const token = localStorage.getItem('token');
-    if (!token) {
-      alert('You must be logged in to create a location.');
-      return;
-    }
+
+    const formData = new FormData();
+    formData.append('name', name);
+    formData.append('description', description);
+    formData.append('tags', tags);
+    formData.append('location', location);
+    mediaFiles.forEach((file) => formData.append('files', file));
 
     try {
-      const formData = new FormData();
-      mediaFiles.forEach(file => formData.append('files', file));
-      formData.append('name', name);
-      formData.append('description', description);
-      formData.append('tags', tags);
-      formData.append('location', location);
-
+      const token = localStorage.getItem('token');
       const response = await axios.post('/api/location/create', formData, {
         headers: {
-          'Authorization': token,
-          'Content-Type': 'multipart/form-data'
-        }
+          Authorization: token,
+          'Content-Type': 'multipart/form-data',
+        },
       });
-
       if (response.status === 200) {
         alert('Location created!');
         setMediaFiles([]);
-        setPreviewUrls([]);
         setName('');
         setDescription('');
         setTags('');
@@ -55,55 +51,70 @@ const CreateLocation = () => {
     }
   };
 
+  const nextMedia = () => setCurrentMediaIndex((currentMediaIndex + 1) % mediaFiles.length);
+  const prevMedia = () => setCurrentMediaIndex((currentMediaIndex - 1 + mediaFiles.length) % mediaFiles.length);
+
   return (
-    <div className="create-location-container">
-      <Header />
+    <div className="create-post-container">
 
-      <form className="location-form" onSubmit={handleSubmit}>
-        <input
-          type="file"
-          multiple
-          accept="image/*,video/*"
-          onChange={handleMediaChange}
-        />
-
-        <div className="media-gallery">
-          {previewUrls.map((url, index) => (
-            url.match(/\.(jpeg|jpg|gif|png)$/i) ? (
-              <img key={index} src={url} alt={`preview-${index}`} />
-            ) : (
-              <video key={index} controls>
-                <source src={url} type="video/mp4" />
-              </video>
-            )
-          ))}
+      <div className="content-container">
+        <div className="media-carousel">
+          {mediaFiles.length > 0 ? (
+            <div className="carousel-media">
+              {mediaFiles[currentMediaIndex].type.startsWith('image/') ? (
+                <img src={URL.createObjectURL(mediaFiles[currentMediaIndex])} alt="media-preview" />
+              ) : (
+                <video controls>
+                  <source src={URL.createObjectURL(mediaFiles[currentMediaIndex])} type="video/mp4" />
+                </video>
+              )}
+              <button type="button" onClick={prevMedia}>◀</button>
+              <button type="button" onClick={nextMedia}>▶</button>
+            </div>
+          ) : (
+            <div className="carousel-placeholder">No media uploaded yet.</div>
+          )}
+          <button className="upload-btn" type="button" onClick={() => fileInputRef.current.click()}>Upload</button>
+          <input
+            type="file"
+            multiple
+            hidden
+            ref={fileInputRef}
+            accept="image/*,video/*"
+            onChange={handleMediaUpload}
+          />
         </div>
 
-        <input
-          type="text"
-          placeholder="Name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-        <textarea
-          placeholder="Description"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-        />
-        <input
-          type="text"
-          placeholder="Tags (comma-separated)"
-          value={tags}
-          onChange={(e) => setTags(e.target.value)}
-        />
-        <input
-          type="text"
-          placeholder="Location"
-          value={location}
-          onChange={(e) => setLocation(e.target.value)}
-        />
-        <button type="submit">Create</button>
-      </form>
+        <form className="post-form" onSubmit={handleSubmit}>
+          <h3>Create Location</h3>
+          <input
+            type="text"
+            placeholder="Name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+          <textarea
+            placeholder="Description (0/300)"
+            maxLength="300"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+          <input
+            type="text"
+            placeholder="Tags Ex:(park, food, river)"
+            value={tags}
+            onChange={(e) => setTags(e.target.value)}
+          />
+          <input
+            type="text"
+            placeholder="City"
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+          />
+          <button type="submit">Create</button>
+        </form>
+      </div>
+
     </div>
   );
 };

@@ -188,32 +188,6 @@
   .view-all {
     align-self: flex-end;
   }
-
-  .footer-button {
-    display: flex;
-    justify-content: center;
-    margin: 40px 0 20px;
-  }
-  
-  .search-btn {
-    padding: 10px 20px;
-    background-color: #9986c0;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    font-size: 1rem;
-    cursor: pointer;
-  }
-  
-  .search-btn:hover {
-    background-color: #7b69a6;
-  }
-
-  .footer-button {
-    width: 100%;
-    display: flex !important;
-    justify-content: center !important;
-  }
-  
-  
 }
+
+

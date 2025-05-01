@@ -1,168 +1,95 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Profile</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #ddd;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-        }
+import React, { useEffect, useState } from 'react';
+import axios from 'axios';
+import './EditProfile.css';
+import { useNavigate } from 'react-router-dom';
 
-        .logo {
-            position: absolute;
-            top: 20px;
-            left: 20px;
-            background-color: #ccc;
-            padding: 10px;
-        }
+const EditProfile = () => {
+  const navigate = useNavigate();
+  const [user, setUser] = useState({
+    username: '',
+    bio: '',
+    email: '',
+    profilePic: '/profile-pic.png',
+  });
 
-        .edit-profile {
-            background-color: #aaa;
-            padding: 30px;
-            border-radius: 15px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-            width: 350px;
-            position: relative;
-        }
+  const [newEmail, setNewEmail] = useState('');
+  const [emailCode, setEmailCode] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [passwordCode, setPasswordCode] = useState('');
+  const [currentPassword, setCurrentPassword] = useState('');
 
-        input[type="text"], input[type="password"], textarea {
-            width: 100%;
-            padding: 8px;
-            margin-bottom: 10px;
-            border: none;
-            border-radius: 5px;
-            resize: none;
-        }
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        const res = await axios.get('/api/user/profile', {
+          headers: { Authorization: token },
+        });
+        setUser(res.data);
+      } catch (err) {
+        console.error('Failed to load profile:', err);
+      }
+    };
+    fetchUser();
+  }, []);
 
-        .section {
-            margin-bottom: 15px;
-            border-bottom: 1px solid #888;
-            padding-bottom: 10px;
-        }
+  const handleSave = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      await axios.post('/api/user/update', {
+        username: user.username,
+        bio: user.bio,
+        newEmail,
+        newPassword,
+        currentPassword,
+        emailCode,
+        passwordCode,
+      }, { headers: { Authorization: token } });
 
-        .send-btn {
-            padding: 8px;
-            margin-left: 5px;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-
-        button {
-            width: 100%;
-            padding: 10px;
-            background-color: #888;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            margin-top: 10px;
-        }
-
-        button:hover, .send-btn:hover {
-            background-color: #777;
-        }
-
-        .profile-pic {
-            position: absolute;
-            right: 20px;
-            top: 20px;
-            width: 60px;
-            height: 60px;
-            background-color: #4a90e2;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #fff;
-            cursor: pointer;
-        }
-
-        .add-pic {
-            position: absolute;
-            bottom: 0;
-            right: 0;
-            background-color: #555;
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #fff;
-            cursor: pointer;
-        }
-
-        .footer-text {
-            text-align: center;
-            margin-top: 10px;
-            font-size: 14px;
-        }
-
-        .link {
-            color: blue;
-            cursor: pointer;
-        }
-    </style>
-</head>
-<body>
-
-<div class="logo">Logo</div>
-
-<div class="edit-profile">
-    <h3>Edit Profile</h3>
-
-    <div class="profile-pic">Profile Pic
-        <div class="add-pic">+</div>
-    </div>
-
-    <div class="section">
-        <label>Username</label>
-        <input type="text" placeholder="New Username">
-    </div>
-
-    <div class="section">
-        <label>Bio</label>
-        <textarea placeholder="Text" maxlength="60"></textarea>
-    </div>
-
-    <div class="section">
-        <label>Email</label>
-        <input type="password" placeholder="Current Password">
-        <input type="text" placeholder="New email">
-        <div style="display:flex;">
-            <input type="text" placeholder="6-digit code">
-            <button class="send-btn">Send</button>
-        </div>
-    </div>
-
-    <div class="section">
-        <label>Password</label>
-        <input type="password" placeholder="Current Password">
-        <input type="password" placeholder="New Password">
-        <input type="password" placeholder="Confirm Password">
-        <div style="display:flex;">
-            <input type="text" placeholder="6-digit code">
-            <button class="send-btn">Send</button>
-        </div>
-    </div>
-
-    <button onclick="saveProfile()">Done</button>
-
-    <div class="footer-text">Already have an account? <span class="link">Login</span></div>
-</div>
-
-<script>
-    function saveProfile() {
-        alert('Profile updated successfully!');
+      alert('Profile updated!');
+      navigate('/profile/me');
+    } catch (err) {
+      alert('Failed to update profile.');
+      console.error(err);
     }
-</script>
+  };
 
-</body>
-</html>
+  return (
+    <div className="edit-profile-container">
+      <h2>Edit Profile</h2>
+
+      <div className="profile-pic-section">
+        <div className="profile-pic">{/* insert image uploader logic */}Profile Pic</div>
+        <button className="upload-btn">+</button>
+      </div>
+
+      <label>Username</label>
+      <input value={user.username} onChange={e => setUser({ ...user, username: e.target.value })} />
+
+      <label>Bio</label>
+      <textarea value={user.bio} onChange={e => setUser({ ...user, bio: e.target.value })} maxLength="60" />
+
+      <label>Email</label>
+      <input placeholder="Current Password" type="password" onChange={e => setCurrentPassword(e.target.value)} />
+      <input placeholder="New email" value={newEmail} onChange={e => setNewEmail(e.target.value)} />
+      <div className="code-field">
+        <input placeholder="6-digit code" value={emailCode} onChange={e => setEmailCode(e.target.value)} />
+        <button>Send</button>
+      </div>
+
+      <label>Password</label>
+      <input placeholder="Current Password" type="password" onChange={e => setCurrentPassword(e.target.value)} />
+      <input placeholder="New Password" type="password" value={newPassword} onChange={e => setNewPassword(e.target.value)} />
+      <input placeholder="Confirm Password" type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} />
+      <div className="code-field">
+        <input placeholder="6-digit code" value={passwordCode} onChange={e => setPasswordCode(e.target.value)} />
+        <button>Send</button>
+      </div>
+
+      <button className="done-btn" onClick={handleSave}>Done</button>
+    </div>
+  );
+};
+
+export default EditProfile;

@@ -1,94 +1,95 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Interactive Profile Page</title>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
-    <style>
-        body { font-family: Arial, sans-serif; background-color: #ddd; margin: 0; }
-        .header, .explore-btn { display: flex; justify-content: space-between; padding: 15px; background-color: #aaa; }
-        .logo, .explore-btn { background-color: #ccc; padding: 10px; cursor: pointer; }
-        .profile-container { background-color: #aaa; padding: 20px; margin: 10px; border-radius: 10px; position: relative; }
-        .profile-pic { width: 80px; height: 80px; border-radius: 50%; background-color: #aad8ff; display: flex; align-items: center; justify-content: center; font-weight: bold; position: relative; }
-        .small-pic { width: 30px; height: 30px; border-radius: 50%; background-color: #aad8ff; position: absolute; bottom: 0; right: 0; cursor: pointer; }
-        .profile-info { position: absolute; left: 120px; top: 30px; }
-        .tabs { display: flex; gap: 20px; border-bottom: 1px solid #888; padding-bottom: 5px; }
-        .tab { cursor: pointer; }
-        .active-tab { font-weight: bold; border-bottom: 2px solid #555; }
-        .content-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 15px; margin-top: 15px; padding: 10px; }
-        .card { background-color: #aaa; height: 150px; border-radius: 5px; display: flex; justify-content: center; align-items: flex-end; color: white; padding: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.3); cursor: pointer; }
-        .add-btn { width: 50px; height: 50px; background-color: #888; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 24px; position: fixed; bottom: 30px; right: 30px; color: white; }
-        .sort-btns { position: absolute; top: 90px; right: 20px; }
-        .sort-btn { padding: 5px 10px; border-radius: 5px; cursor: pointer; margin-left: 5px; background-color: #ccc; }
-    </style>
-</head>
-<body>
-<div class="header">
-    <div class="logo">Logo</div>
-    <div class="explore-btn" onclick="location.href='homepage.html'">Explore</div>
-</div>
-<div class="profile-container">
-    <div class="profile-pic" id="profilePic">PP
-        <div class="small-pic" onclick="location.href='edit_profile.html'">
-            <i class="material-icons">edit</i>
+import React, { useEffect, useState } from 'react';
+import './Profile.css';
+import { useNavigate, useParams } from 'react-router-dom';
+import Header from './Header';
+import Footer from './Footer';
+import axios from 'axios';
+
+const Profile = () => {
+  const navigate = useNavigate();
+  const { profileid } = useParams();
+  const [activeTab, setActiveTab] = useState('posts');
+  const [sortedBy, setSortedBy] = useState('latest');
+  const [profile, setProfile] = useState(null);
+  const [content, setContent] = useState([]);
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        const res = await axios.get(`/api/profile/${profileid}`);
+        setProfile(res.data);
+      } catch {
+        setProfile({ username: 'John Doe', followers: '123 following · 456 followers' });
+      }
+    };
+    fetchProfile();
+  }, [profileid]);
+
+  useEffect(() => {
+    const fetchContent = async () => {
+      try {
+        const res = await axios.get(`/api/profile/${profileid}/${activeTab}?sort=${sortedBy}`);
+        setContent(res.data);
+      } catch {
+        setContent([
+          { name: 'Location1', likes: 10, date: '2024-01-01' },
+          { name: 'Location2', likes: 5, date: '2024-01-03' }
+        ]);
+      }
+    };
+    fetchContent();
+  }, [activeTab, sortedBy, profileid]);
+
+  return (
+    <>
+      <Header />
+      <div className="profile-page">
+        <div className="profile-header">
+          <div className="profile-pic">
+            PP
+            <div className="edit-icon" onClick={() => navigate('/edit_profile')}>✎</div>
+          </div>
+          <div className="profile-info">
+            <h2>{profile?.username}</h2>
+            <p>{profile?.followers}</p>
+          </div>
         </div>
-    </div>
-    <div class="profile-info">
-        <h3 id="username">Loading...</h3>
-        <span id="followers">Loading...</span>
-    </div>
-    <div class="sort-btns">
-        <span class="sort-btn" onclick="sortContent('latest')">Latest</span>
-        <span class="sort-btn" onclick="sortContent('likes')">Likes</span>
-    </div>
-    <div class="tabs">
-        <span class="tab active-tab" onclick="showContent('posts', event)">Posts</span>
-        <span class="tab" onclick="showContent('itineraries', event)">Itineraries</span>
-        <span class="tab" onclick="showContent('saved', event)">Saved</span>
-    </div>
-    <div class="content-grid" id="contentGrid"></div>
-    <div class="add-btn" onclick="location.href='create_location.html'">+</div>
-</div>
-<script>
-window.onload = function() {
-    const locations = [
-        {name:'Location1', likes:10, date:'2024-01-01', img:'url'},
-        {name:'Location2', likes:5, date:'2024-01-03', img:'url'}
-    ];
 
-    function loadProfile() {
-        document.getElementById('username').innerText = 'John Doe';
-        document.getElementById('followers').innerText = '123 following · 456 followers';
-    }
+        <div className="tabs-sort-row">
+          <div className="tabs">
+            {['posts', 'itineraries', 'saved'].map(tab => (
+              <span
+                key={tab}
+                className={activeTab === tab ? 'active-tab' : ''}
+                onClick={() => setActiveTab(tab)}
+              >
+                {tab.charAt(0).toUpperCase() + tab.slice(1)}
+              </span>
+            ))}
+          </div>
+          <div className="sort-btns">
+            <button onClick={() => setSortedBy('latest')}>Latest</button>
+            <button onClick={() => setSortedBy('likes')}>Likes</button>
+          </div>
+        </div>
 
-    function showContent(type, event) {
-        document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active-tab'));
-        event.target.classList.add('active-tab');
-        updateGrid(locations);
-    }
+        <div className="profile-grid">
+          {content.map((item, i) => (
+            <div className="profile-card" key={i}>
+              <p>{item.name}</p>
+              <div className="card-hover-icons">
+                <span title="View" onClick={() => navigate(`/location/${item.id || item.name}`)}>👁</span>
+                <span title="Edit" onClick={() => navigate(`/editlocation/${item.id || item.name}`)}>✏️</span>
+                <span title="Delete" className="danger" onClick={() => alert('Confirm delete')}>🗑</span>
+              </div>
+            </div>
+          ))}
+        </div>
 
-    function sortContent(method) {
-        let sorted = locations.slice();
-        sorted.sort((a,b) => method === 'likes' ? b.likes - a.likes : new Date(b.date) - new Date(a.date));
-        updateGrid(sorted);
-    }
+        <button className="fab" onClick={() => navigate('/createlocation')}>+</button>
+      </div>
+    </>
+  );
+};
 
-    function updateGrid(items) {
-        const grid = document.getElementById('contentGrid');
-        grid.innerHTML = '';
-        items.forEach(loc => {
-            let card = document.createElement('div');
-            card.className = 'card';
-            card.innerText = loc.name;
-            card.onclick = ()=> location.href = 'location.html?name='+loc.name;
-            grid.appendChild(card);
-        });
-    }
-
-    loadProfile();
-    updateGrid(locations);
-}
-</script>
-</body>
-</html>
+export default Profile;

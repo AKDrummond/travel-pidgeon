@@ -1,16 +1,19 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
 import './Header.css';
 import logo from './logo.png';
 
 const Header = () => {
   const navigate = useNavigate();
   const [searchText, setSearchText] = useState('');
+  const [searchType, setSearchType] = useState('all');
+  const [suggestions, setSuggestions] = useState([]);
   const isLoggedIn = !!localStorage.getItem('token');
 
-  const handleSearch = (e) => {
+  const handleSearch = async (e) => {
     if (e.key === 'Enter' && searchText.trim()) {
-      navigate(`/search?keyword=${encodeURIComponent(searchText)}`);
+      navigate(`/search?type=${searchType}&keyword=${encodeURIComponent(searchText)}`);
     }
   };
 
@@ -19,33 +22,72 @@ const Header = () => {
     navigate('/login');
   };
 
+  useEffect(() => {
+    const fetchSuggestions = async () => {
+      if (!searchText.trim()) return setSuggestions([]);
+      try {
+        const res = await axios.get(`/api/search/suggest?type=${searchType}&keyword=${searchText}`);
+        setSuggestions(res.data);
+      } catch (err) {
+        console.error('Suggestion fetch error:', err);
+      }
+    };
+    const timeout = setTimeout(fetchSuggestions, 200);
+    return () => clearTimeout(timeout);
+  }, [searchText, searchType]);
+
+  const handleSuggestionClick = (suggestion) => {
+    setSearchText(suggestion);
+    navigate(`/search?type=${searchType}&keyword=${encodeURIComponent(suggestion)}`);
+    setSuggestions([]);
+  };
+
   return (
     <header className="header">
       <div className="header-container">
         <div className="header-left">
+          <span className="company-name">TravelPigeon</span>
           <img src={logo} alt="Logo" className="logo" onClick={() => navigate('/home')} />
           {isLoggedIn && (
-            <button className="create-btn" onClick={() => navigate('/createlocation')}>
-              +
-            </button>
+            <button className="create-btn" onClick={() => navigate('/createlocation')}>+</button>
           )}
         </div>
+
         <div className="header-center">
-          <input
-            type="text"
-            className="search-bar"
-            placeholder="Search..."
-            value={searchText}
-            onChange={(e) => setSearchText(e.target.value)}
-            onKeyDown={handleSearch}
-          />
+          <div className="search-wrapper">
+            <select className="search-select" value={searchType} onChange={(e) => setSearchType(e.target.value)}>
+              <option value="all">All</option>
+              <option value="location">Location</option>
+              <option value="itinerary">Itinerary</option>
+              <option value="user">User</option>
+              <option value="post">Post</option>
+            </select>
+            <div className="search-input-container">
+              <input
+                type="text"
+                className="search-bar"
+                placeholder="Search Locations, Posts, Users, and more..."
+                value={searchText}
+                onChange={(e) => setSearchText(e.target.value)}
+                onKeyDown={handleSearch}
+              />
+              {suggestions.length > 0 && (
+                <ul className="search-suggestions">
+                  {suggestions.map((s, idx) => (
+                    <li key={idx} onClick={() => handleSuggestionClick(s)}>
+                      {s}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
         </div>
+
         <div className="header-right">
           {isLoggedIn ? (
             <>
-              <button className="logout-btn" onClick={handleLogout}>
-                Logout
-              </button>
+              <button className="logout-btn" onClick={handleLogout}>Logout</button>
               <img
                 src="/profile-pic.png"
                 alt="Profile"
@@ -54,9 +96,7 @@ const Header = () => {
               />
             </>
           ) : (
-            <button className="login-btn" onClick={() => navigate('/login')}>
-              Login
-            </button>
+            <button className="login-btn" onClick={() => navigate('/login')}>Login</button>
           )}
         </div>
       </div>
