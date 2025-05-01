@@ -37,6 +37,36 @@ export async function createAccount(email, username, password){
   return result; 
 }
 
+export async function updatePass(password, user_id){
+  const [result] = await pool.query(`
+    UPDATE Users (password_hash)
+    VALUES (?)
+    WHERE user_id = (?)
+    `, [password]);
+  console.log(result);
+  return result;
+}
+
+export async function updateEmail(email, user_id) {
+  const [result] = await pool.query(`
+    UPDATE Users (email)
+    VALUES (?)
+    WHERE user_id = (?)
+    `, [email]);
+  console.log(result);
+  return result;
+}
+
+export async function updateBio(bio, user_id) {
+  const [result] = await pool.query(`
+    UPDATE Users (bio)
+    VALUES (?)
+    WHERE user_id = (?)
+    `, [bio, user_id]);
+  console.log(result);
+  return result;
+}
+
 export async function viewProfile(userId) {
   const [user] = await pool.query(`
     SELECT * 

@@ -3,9 +3,9 @@ const app = express();
 const router = express.Router();
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
-import {privateKey} from './authentication.js';
+import {jwtDecoder, privateKey} from './authentication.js';
 // const bcrypt = require('bcrypt');
-import {userLogIn, createAccount, viewProfile, getLocation, addLocation, editProfile} from '../config/mysqlconnectoin.js';
+import {userLogIn, createAccount, updatePass, updateEmail, viewProfile, getLocation, addLocation, editProfile} from '../config/mysqlconnectoin.js';
 // const mysqlObj  = require('../config/mysqlconnectoin');
 const saltRounds = 10;
 
@@ -15,7 +15,7 @@ const saltRounds = 10;
 router.post('/signup', async (req,res) => {
   // console.log(req);
   const {email, password, username} = req.body;
-  console.log("email:",email,"password",password,"username",username);
+  // console.log("email:",email,"password",password,"username",username);
   try {
     bcrypt.genSalt(saltRounds, (error, salt)=>{
       if(error){
@@ -102,6 +102,122 @@ router.get("/:userId", async (req,res) =>{
     "posts":posts
   });
 });
+
+//Change Password
+//PUT /api/user/chgpassword
+//body: newPass oldPass
+router.put('/chgpassword', async (req, res) => {
+  const {newPass, oldPass} = req.body;
+  const token = await jwtDecoder(req.headers.authorization);
+  //Check if signed in
+  if(!token){
+    console.log("No Authentication");
+    return res.sendStatus(401, "No Authentication");
+  }else if(token == -1){
+    console.log("Incorrect Authentication");
+    return res.sendStatus(403, "Incorrect Authentication");
+  }
+  console.log("Authenticated Successfully");
+  //Signed in. Now check if passed password matches hashed in DB
+  //Get the hashed password
+  const [userInfo] = await userLogIn(token.userId)
+  if(!userInfo){
+    console.log("Couldn't find User.");
+    return res.sendStatus(500, "Server Error");
+  }
+  //Now Compare
+  const passwordMatch = await bcrypt.compare(oldPass, userInfo.password_hash);
+  if(!passwordMatch){
+    console.log("Passwords do not match");
+    return res.sendStatus(400, "Non-Matching Passwords");
+  }
+  //Password correct again. Hash Password
+  try {
+    bcrypt.genSalt(saltRounds, (error, salt) => {
+      if (error){
+        console.log("Error making Salt");
+        return res.sendStatus(500);
+      }
+      bcrypt.hash(newPass, salt, async (error, hashedPassword) =>{
+        if(error){
+          console.log("Error creating hash");
+          return res.sendStatus(500);
+        }
+        let updated = '';
+        try {
+          //Update DB
+          updated = await updatePass(hashedPassword);
+        } catch (error) {
+          console.log("Error Updating password");
+          return res.sendStatus(500);
+        }
+        console.log(updated);
+        if(!updated){
+          console.log("Error Updating Password");
+          return res.sendStatus(500);
+        }
+        return res.sendStatus(200, "Password Updated");
+      })
+    })
+  } catch (error) {
+    console.log(error);
+    return res.sendStatus(500, "Error could not update Password");
+  }
+  
+
+});
+
+//Change Email
+//PUT /api/user/chgEmail
+//body: jwt newEmail
+router.put('/chgemail', async (req, res) => {
+  const {newEmail} = req.body;
+  //Check if signed in
+  const token = await jwtDecoder(req.headers.authorization);
+  if(!token){
+    console.log("No Authentication");
+    return res.sendStatus(401, "No Authentication");
+  }else if(token == -1){
+    console.log("Incorrect Authentication");
+    return res.sendStatus(403, "Incorrect Authentication");  
+  }
+  console.log("Authenticated Successfully");
+
+  //Authenticated Correctly. Update Email
+  let success = '';
+  try {
+    success = await updateEmail(newEmail);
+  } catch (error) {
+    console.log(error);
+    return res.sendStatus(500, "Error Updating Email");
+  }
+  if(!success){
+    console.log("Error Updating Email");
+    return res.sendStatus(500, "Error Updating Email");
+  }
+return res.sendStatus(200, "Email Updated");
+})
+
+
+//Update Bio
+//PUT /api/user/bioupdate
+//body: bio
+router.put('/bioupdate', async (req,res) => {
+  const {bio} = req.body;
+  const token = await jwtDecoder(req.headers.authorization);
+  //Check if signed in
+  if(!token){
+    console.log("No Authentication");
+    return res.sendStatus(401, "No Authentication");
+  }else if(token == -1){
+    console.log("Incorrect Authentication");
+    return res.sendStatus(403, "Incorrect Authentication");
+  }
+  console.log("Authenticated Successfully");
+  //Signed in. Update Bio
+  
+
+})
 
 //Later
 // Edit profile
