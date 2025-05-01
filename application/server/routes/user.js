@@ -106,7 +106,7 @@ router.get("/:userId", async (req,res) =>{
 
 //Change Password
 //PUT /api/user/chgpassword
-//body: newPass oldPass
+//body: jwt newPass oldPass
 router.put('/chgpassword', async (req, res) => {
   const {newPass, oldPass} = req.body;
   const token = await jwtDecoder(req.headers.authorization);
@@ -197,32 +197,10 @@ router.put('/chgemail', async (req, res) => {
     return res.sendStatus(500, "Error Updating Email");
   }
 return res.sendStatus(200, "Email Updated");
-})
+});
 
-
-//Update Bio
-//PUT /api/user/bioupdate
-//body: bio
-router.put('/bioupdate', async (req,res) => {
-  const {bio} = req.body;
-  const token = await jwtDecoder(req.headers.authorization);
-  //Check if signed in
-  if(!token){
-    console.log("No Authentication");
-    return res.sendStatus(401, "No Authentication");
-  }else if(token == -1){
-    console.log("Incorrect Authentication");
-    return res.sendStatus(403, "Incorrect Authentication");
-  }
-  console.log("Authenticated Successfully");
-  //Signed in. Update Bio
-  
-  
-})
-
-//Later
 // Edit profile
-// PUT /api/user/create/:userid
+// PUT /api/user/editProfile
 // body: picture, username, bio
 router.put('/editProfile', upload.single("picture"), async (req,res) =>{
   //Will be passed name, profile picture, bio
