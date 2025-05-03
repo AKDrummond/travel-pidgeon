@@ -37,7 +37,7 @@ function App() {
             element={<EditLocation />}
           ></Route>
           <Route path="/Profile/:profileid" element={<Profile />}></Route>
-          <Route path="/EditProfile/:profileid" element={<Profile />}></Route>
+          <Route path="/EditProfile/:profileid" element={<EditProfile />}></Route>
           <Route path="/terms" element={<TermsOfService />}></Route>
           <Route path="/work" element={<WorkOpportunities />} />
           <Route path="*" element={<NotFound />} />

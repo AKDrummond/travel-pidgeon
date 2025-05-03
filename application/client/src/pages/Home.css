@@ -1,25 +1,26 @@
 .carousel {
-  width: 95%;
-  max-width: 800px;
-  margin: 100px auto 40px;
+  flex: 1.5;
   position: relative;
   border-radius: 20px;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
 }
 
 .carousel-image-wrapper {
   position: relative;
   width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
+  height: 100%;
 }
 
 .carousel-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  display: block;
 }
+
 
 .carousel-overlay {
   position: absolute;
@@ -189,5 +190,44 @@
     align-self: flex-end;
   }
 }
+
+.intro-carousel-container {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: 40px;
+  margin: 40px auto;
+  padding: 0 5%;
+  max-width: 1400px;
+  height: 500px;
+}
+
+
+.intro-text {
+  flex: 1;
+  max-width: 500px;
+  background-color: #d8dee9;
+  padding: 30px;
+  border-radius: 20px;
+  color: #2e3440;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 100%;
+}
+
+
+
+.intro-text h1 {
+  font-size: 2rem;
+  margin-bottom: 16px;
+}
+
+.intro-text p {
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
 
 

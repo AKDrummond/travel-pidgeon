@@ -1,23 +1,23 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import './EditProfile.css';
-import { useNavigate } from 'react-router-dom';
 
 const EditProfile = () => {
-  const navigate = useNavigate();
+  const fileInputRef = useRef(null);
   const [user, setUser] = useState({
     username: '',
     bio: '',
-    email: '',
     profilePic: '/profile-pic.png',
   });
 
-  const [newEmail, setNewEmail] = useState('');
+  const [email, setEmail] = useState('');
   const [emailCode, setEmailCode] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [passwordCode, setPasswordCode] = useState('');
-  const [currentPassword, setCurrentPassword] = useState('');
+  const [passwordData, setPasswordData] = useState({
+    current: '',
+    new: '',
+    confirm: '',
+    code: '',
+  });
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -27,12 +27,35 @@ const EditProfile = () => {
           headers: { Authorization: token },
         });
         setUser(res.data);
-      } catch (err) {
-        console.error('Failed to load profile:', err);
+      } catch {
+        alert('Failed to fetch user');
       }
     };
     fetchUser();
   }, []);
+
+  const triggerUpload = () => fileInputRef.current.click();
+
+  const handlePicUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append('profilePic', file);
+
+    try {
+      const token = localStorage.getItem('token');
+      const res = await axios.post('/api/user/uploadProfilePic', formData, {
+        headers: {
+          Authorization: token,
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+      setUser((prev) => ({ ...prev, profilePic: res.data.url }));
+    } catch {
+      alert('Image upload failed');
+    }
+  };
 
   const handleSave = async () => {
     try {
@@ -40,18 +63,14 @@ const EditProfile = () => {
       await axios.post('/api/user/update', {
         username: user.username,
         bio: user.bio,
-        newEmail,
-        newPassword,
-        currentPassword,
+        email,
         emailCode,
-        passwordCode,
+        passwordData,
       }, { headers: { Authorization: token } });
 
       alert('Profile updated!');
-      navigate('/profile/me');
-    } catch (err) {
-      alert('Failed to update profile.');
-      console.error(err);
+    } catch {
+      alert('Save failed');
     }
   };
 
@@ -59,33 +78,35 @@ const EditProfile = () => {
     <div className="edit-profile-container">
       <h2>Edit Profile</h2>
 
-      <div className="profile-pic-section">
-        <div className="profile-pic">{/* insert image uploader logic */}Profile Pic</div>
-        <button className="upload-btn">+</button>
+      <div className="profile-section">
+        <div className="profile-pic-area" onClick={triggerUpload}>
+          <img src={user.profilePic} alt="Profile" />
+          <button className="upload-btn">+</button>
+          <input type="file" ref={fileInputRef} onChange={handlePicUpload} style={{ display: 'none' }} />
+        </div>
       </div>
 
       <label>Username</label>
-      <input value={user.username} onChange={e => setUser({ ...user, username: e.target.value })} />
+      <input value={user.username} onChange={(e) => setUser({ ...user, username: e.target.value })} />
 
       <label>Bio</label>
-      <textarea value={user.bio} onChange={e => setUser({ ...user, bio: e.target.value })} maxLength="60" />
+      <textarea
+        maxLength="60"
+        value={user.bio}
+        onChange={(e) => setUser({ ...user, bio: e.target.value })}
+      />
+      <span>{user.bio.length}/60</span>
 
       <label>Email</label>
-      <input placeholder="Current Password" type="password" onChange={e => setCurrentPassword(e.target.value)} />
-      <input placeholder="New email" value={newEmail} onChange={e => setNewEmail(e.target.value)} />
-      <div className="code-field">
-        <input placeholder="6-digit code" value={emailCode} onChange={e => setEmailCode(e.target.value)} />
-        <button>Send</button>
-      </div>
+      <input type="password" placeholder="Current Password" />
+      <input type="email" placeholder="New Email" value={email} onChange={(e) => setEmail(e.target.value)} />
+
 
       <label>Password</label>
-      <input placeholder="Current Password" type="password" onChange={e => setCurrentPassword(e.target.value)} />
-      <input placeholder="New Password" type="password" value={newPassword} onChange={e => setNewPassword(e.target.value)} />
-      <input placeholder="Confirm Password" type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} />
-      <div className="code-field">
-        <input placeholder="6-digit code" value={passwordCode} onChange={e => setPasswordCode(e.target.value)} />
-        <button>Send</button>
-      </div>
+      <input type="password" placeholder="Current Password" value={passwordData.current} onChange={(e) => setPasswordData({ ...passwordData, current: e.target.value })} />
+      <input type="password" placeholder="New Password" value={passwordData.new} onChange={(e) => setPasswordData({ ...passwordData, new: e.target.value })} />
+      <input type="password" placeholder="Confirm Password" value={passwordData.confirm} onChange={(e) => setPasswordData({ ...passwordData, confirm: e.target.value })} />
+
 
       <button className="done-btn" onClick={handleSave}>Done</button>
     </div>
