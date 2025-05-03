@@ -156,6 +156,35 @@ CREATE TABLE Permissions (
     FOREIGN KEY (component_id) REFERENCES Components(component_id) ON DELETE CASCADE
 );
 
+-- ===============================
+-- Queries
+-- ===============================
+
+-- Top locations this week
+SELECT l.location_id, l.name, COUNT(v.view_id) AS view_count
+FROM Locations l
+JOIN Location_Views v ON l.location_id = v.location_id
+WHERE v.viewed_at >= NOW() - INTERVAL 7 DAY
+GROUP BY l.location_id
+ORDER BY view_count DESC
+LIMIT 10; 
+
+--Top locations this month
+SELECT l.location_id, l.name, COUNT(v.view_id) AS view_count
+FROM Locations l
+JOIN Location_Views v ON l.location_id = v.location_id
+WHERE v.viewed_at >= NOW() - INTERVAL 1 MONTH
+GROUP BY l.location_id
+ORDER BY view_count DESC
+LIMIT 10;
+
+--Top locations all time 
+SELECT l.location_id, l.name, COUNT(v.view_id) AS view_count
+FROM Locations l
+JOIN Location_Views v ON l.location_id = v.location_id
+GROUP BY l.location_id
+ORDER BY view_count DESC
+LIMIT 10;
 
 -- ===============================
 -- Stored Procedures
