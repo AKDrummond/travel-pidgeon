@@ -413,6 +413,34 @@ BEGIN
     LIMIT 10;
 END $$
 
+DROP PROCEDURE IF EXISTS ChangePassword $$
+CREATE PROCEDURE ChangePassword(
+    IN p_username VARCHAR(255),
+    IN p_current_password_hash VARCHAR(255),
+    IN p_new_password_hash VARCHAR(255)
+)
+BEGIN
+    DECLARE user_exists INT DEFAULT 0;
+
+    -- Verify that the current password matches
+    SELECT COUNT(*) INTO user_exists
+    FROM Users
+    WHERE username = p_username AND password_hash = p_current_password_hash;
+
+    IF user_exists = 1 THEN
+        -- Password matches, update to new password
+        UPDATE Users
+        SET password_hash = p_new_password_hash,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE username = p_username;
+    ELSE
+        -- Password incorrect: notify caller
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Current password is incorrect.';
+    END IF;
+END $$
 DELIMITER ;
+
+
 
 
