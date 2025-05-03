@@ -23,11 +23,12 @@ CREATE TABLE IF NOT EXISTS Locations (
     name VARCHAR(255) NOT NULL,
     description TEXT,
     tags VARCHAR(255),
-    location VARCHAR(255),
+    location POINT NOT NULL, -- Geographical coordinates (longitude, latitude
     media_url VARCHAR(2083), -- AWS S3 URL for images/videos
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES Users(user_id)
 );
+
 
 CREATE TABLE IF NOT EXISTS Posts (
     post_id INT AUTO_INCREMENT PRIMARY KEY,
