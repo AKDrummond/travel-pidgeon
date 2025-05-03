@@ -102,6 +102,54 @@ CREATE TABLE IF NOT EXISTS Notifications (
     FOREIGN KEY (user_id) REFERENCES Users(user_id)
 );
 
+-- Modify Comments table to include a foreign key for Itineraries (One-to-Many)
+ALTER TABLE Comments
+ADD COLUMN itinerary_id INT,
+ADD CONSTRAINT fk_comments_itinerary FOREIGN KEY (itinerary_id) REFERENCES Itineraries(itinerary_id) ON DELETE CASCADE;
+
+
+
+-- Creates a junction table to establish Many-to-Many between Itineraries and Locations
+CREATE TABLE Itinerary_Locations (
+    itinerary_id INT,
+    location_id INT,
+    PRIMARY KEY (itinerary_id, location_id),
+    FOREIGN KEY (itinerary_id) REFERENCES Itineraries(itinerary_id) ON DELETE CASCADE,
+    FOREIGN KEY (location_id) REFERENCES Locations(location_id) ON DELETE CASCADE
+);
+
+-- Roles Table
+CREATE TABLE Roles (
+    role_id INT AUTO_INCREMENT PRIMARY KEY,
+    role_name VARCHAR(255) NOT NULL UNIQUE
+);
+
+-- User_Roles Junction Table (Many-to-Many between Users and Roles)
+CREATE TABLE User_Roles (
+    user_id INT,
+    role_id INT,
+    PRIMARY KEY (user_id, role_id),
+    FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE,
+    FOREIGN KEY (role_id) REFERENCES Roles(role_id) ON DELETE CASCADE
+);
+
+-- Components Table
+CREATE TABLE Components (
+    component_id INT AUTO_INCREMENT PRIMARY KEY,
+    component_name VARCHAR(255) NOT NULL UNIQUE
+);
+
+-- Permissions Table
+CREATE TABLE Permissions (
+    permission_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    component_id INT,
+    token VARCHAR(255), -- e.g., 'read', 'write', 'delete'
+    FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE,
+    FOREIGN KEY (component_id) REFERENCES Components(component_id) ON DELETE CASCADE
+);
+
+
 -- ===============================
 -- Stored Procedures
 -- ===============================
@@ -368,18 +416,3 @@ END $$
 DELIMITER ;
 
 
--- Modify Comments table to include a foreign key for Itineraries (One-to-Many)
-ALTER TABLE Comments
-ADD COLUMN itinerary_id INT,
-ADD CONSTRAINT fk_comments_itinerary FOREIGN KEY (itinerary_id) REFERENCES Itineraries(itinerary_id) ON DELETE CASCADE;
-
-
-
--- Creates a junction table to establish Many-to-Many between Itineraries and Locations
-CREATE TABLE Itinerary_Locations (
-    itinerary_id INT,
-    location_id INT,
-    PRIMARY KEY (itinerary_id, location_id),
-    FOREIGN KEY (itinerary_id) REFERENCES Itineraries(itinerary_id) ON DELETE CASCADE,
-    FOREIGN KEY (location_id) REFERENCES Locations(location_id) ON DELETE CASCADE
-);
