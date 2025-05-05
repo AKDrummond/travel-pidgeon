@@ -15,6 +15,7 @@ import Header from "./pages/Header";
 import Footer from "./pages/Footer";
 import WorkOpportunities from './pages/WorkOpportunities';
 import EditProfile from './pages/EditProfile';
+import Itinerary from "./pages/Itinerary";
 
 
 
@@ -24,6 +25,7 @@ function App() {
       <Header />
       <div style={{ paddingTop: "80px" }}>
         <Routes>
+          <Route path="/Itinerary" element={<Itinerary />} />
           <Route path="/" element={<HomePage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />

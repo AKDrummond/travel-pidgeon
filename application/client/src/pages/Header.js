@@ -83,7 +83,6 @@ const Header = () => {
             </div>
           </div>
         </div>
-
         <div className="header-right">
           {isLoggedIn ? (
             <>
