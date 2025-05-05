@@ -1,6 +1,6 @@
 import express from 'express';
 import { jwtDecoder } from './authentication.js';
-import {createPost, searchPost} from '../config/mysqlconnectoin.js';
+import {createPost, deletePost, getPost, searchPost} from '../config/mysqlconnectoin.js';
 import {upload, uploadMedia} from '../config/mediaHandling.js';
 // import post from './itinerary.js';
 // const express = require('express');
@@ -38,8 +38,9 @@ router.post('/create', upload.array("files"), async (req, res) => {
   console.log("Authenticated Successfully");
   const {travelspotId, content} = req.body;
   console.log("travelspotId: ", travelspotId);
+  let created = '';
   try {
-    const created = await createPost(token.userId, travelspotId, content, urls);
+    created = await createPost(token.userId, travelspotId, content, urls);
   } catch (error) {
     console.log(error);
     return res.sendStatus(400, "Bad Formatting");
@@ -72,5 +73,57 @@ router.get('/search', async (req, res) => {
   //return result with info
 });
 
+//View Post
+//GET /api/post/:postid
+//Returns post information
+router.get('/:postid', async (req, res) => {
+  //return post info
+  let retVal = await getPost(req.params.postid);
+  [retVal] = retVal;
+  if(!retVal){
+    return res.sendStatus(404, "Post Not Found");
+  }
+  console.log(retVal);
+  return res.status(200).json({retVal});
+})
+
+//Delete Posts. Needs to be own post
+//DELETE /api/post/
+//body: jwt
+router.delete('/:postid', async (req, res) => {
+  //Check if signed in
+  const token = await jwtDecoder(req.headers.authorization);
+    //not signed in return not signed in 
+    if(!token){
+      console.log("No Authentication");
+      return res.sendStatus(401, "No Authentication");
+    }else if(token == -1){
+      console.log("Incorrect Authentication");
+      return res.sendStatus(403, "Incorrect Authentication");
+    }
+    // console.log("Token: ", token);
+  //Get user id for the post want to delete
+  console.log("Looking for post");
+  let post = await getPost(req.params.postid);
+  [post] = post;
+  if(!post){
+    return res.sendStatus(404, "Post Not Found");
+  } 
+  console.log("Post found");
+  // console.log("Post info: ", post);
+  // console.log("token.userId: ", token.userId, " post.user_id: ", post.user_id);
+  if(token.userId != post.user_id){
+    return res.sendStatus(400);
+  }
+    //If not owner of the post return wrong
+  //User owns the post, delete
+  const result = await deletePost(post.post_id);
+  console.log("Result: ", result.affectedRows);
+  if(result.affectedRows == 1){
+    return res.sendStatus(204);
+  }
+  //Success? return success
+  return res.sendStatus(500);
+})
 // module.exports = router;
 export default router;

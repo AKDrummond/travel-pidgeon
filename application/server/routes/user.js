@@ -5,7 +5,7 @@ import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import {jwtDecoder, privateKey} from './authentication.js';
 // const bcrypt = require('bcrypt');
-import {userLogIn, createAccount, updatePass, updateEmail, viewProfile, getLocation, addLocation, editProfile, updateProfile} from '../config/mysqlconnectoin.js';
+import {userLogIn, createAccount, updatePass, updateEmail, viewProfile, getLocation, addLocation, updateProfile, searchProfile} from '../config/mysqlconnectoin.js';
 import { upload, uploadMedia } from '../config/mediaHandling.js';
 // const mysqlObj  = require('../config/mysqlconnectoin');
 const saltRounds = 10;
@@ -84,6 +84,24 @@ router.post('/login', async (req, res) => {
   }
   
 });
+
+//Search Profiles
+//GET /api/user/search?keyword=
+//return profiles based on username, bio, name.
+//specifically returns username, profile_picture_url, name, bio
+router.get('/search', async (req, res) => {
+  const {keyword} = req.query;
+  console.log("Searching profiles for: ", keyword);
+  let retVal = {};
+  try {
+    retVal = await searchProfile(keyword);
+  } catch (error) {
+    console.log(error);
+    return res.sendStatus(400, "Bad Formatting");
+  }
+  console.log(retVal);
+  return res.status(200).json({retVal});
+})
 
 // View profile
 // GET /api/user/:userId

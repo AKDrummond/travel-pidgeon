@@ -18,7 +18,7 @@ export async function jwtDecoder(authHeader){
   if(!authHeader){
     return null;
   }
-  let token = authHeader//.split(" ")[1];
+  let token = authHeader.split(" ")[1];
   console.log("jwt token: ", token);
   // console.log("privateKey: ", privateKey);
   try {

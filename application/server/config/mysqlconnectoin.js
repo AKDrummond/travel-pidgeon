@@ -23,7 +23,7 @@ export async function userLogIn(username) {
     SELECT *
     FROM Users
     WHERE username = ?
-    `, username);
+    `, [username]);
   return rows;
   
 }
@@ -72,16 +72,27 @@ export async function viewProfile(userId) {
     SELECT * 
     FROM Users
     WHERE user_id =?
-    `, userId);
+    `, [userId]);
   
   if(user == undefined){return undefined}
   const [posts] = await pool.query(`
     SELECT *
     FROM Posts
     WHERE user_id = ?
-    `, userId);
+    `, [userId]);
 
   return {user, posts};
+}
+
+export async function searchProfile(keyword) {
+  const [profiles] = await pool.query(`
+    SELECT user_id, username, profile_picture_url, name, bio
+    FROM Users
+    WHERE username LIKE ?
+    OR name LIKE ?
+    OR bio LIKE ?
+    `, [`%${keyword}%`, `%${keyword}%`, `%${keyword}%`]);
+    return profiles;
 }
 
 export async function createPost(userId, travelspotId, content, media) {
@@ -90,6 +101,25 @@ export async function createPost(userId, travelspotId, content, media) {
     VALUES (?, ?, ?, ?)
     `, [userId, travelspotId, content, media]);
     return post;
+}
+
+export async function getPost(postid) {
+  const [post] = await pool.query(`
+    SELECT *
+    FROM Posts
+    WHERE post_id = ?
+    `, [postid]);
+  return post;
+}
+
+export async function deletePost(postid){
+  const [result] = await pool.query(`
+    DELETE 
+    FROM Posts
+    WHERE post_id = ? 
+    `, [postid]);
+  console.log("in mysqlconnection", result);
+  return result;
 }
 
 export async function searchPost(keyword) {
@@ -101,9 +131,6 @@ export async function searchPost(keyword) {
   return posts;
 }
 
-export async function editProfile(params) {
-  
-}
 
 export async function searchLocation(keyword) {
   const [locations] = await pool.query(`
@@ -121,7 +148,7 @@ export async function getLocation(locationid) {
     SELECT *
     FROM Locations
     WHERE location_id = ?
-    `, locationid);
+    `, [locationid]);
   return locationInfo;
 }
 
