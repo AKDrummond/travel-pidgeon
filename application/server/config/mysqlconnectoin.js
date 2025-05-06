@@ -86,12 +86,10 @@ export async function viewProfile(userId) {
 
 export async function searchProfile(keyword) {
   const [profiles] = await pool.query(`
-    SELECT user_id, username, profile_picture_url, name, bio
+    SELECT user_id, username, profile_picture_url, name, bio, 
+    MATCH(username, name, bio) AGAINST (?) AS relevance
     FROM Users
-    WHERE username LIKE ?
-    OR name LIKE ?
-    OR bio LIKE ?
-    `, [`%${keyword}%`, `%${keyword}%`, `%${keyword}%`]);
+    `, [keyword]);
     return profiles;
 }
 
@@ -101,6 +99,15 @@ export async function createPost(userId, travelspotId, content, media) {
     VALUES (?, ?, ?, ?)
     `, [userId, travelspotId, content, media]);
     return post;
+}
+
+export async function updatePost(postid, content, media) {
+  const [post] = await pool.query(`
+    UPDATE Posts
+    SET post_content = ? , post_media = ?
+    WHERE post_id = ?
+    `, [content, media, postid]);
+  return post;
 }
 
 export async function getPost(postid) {
@@ -124,22 +131,20 @@ export async function deletePost(postid){
 
 export async function searchPost(keyword) {
   const [posts] = await pool.query(`
-    SELECT * 
+    SELECT *, MATCH(post_content) AGAINST(?) AS relevance
     FROM Posts
-    WHERE post_content LIKE ?
-    `, [`%${keyword}%`]);
+    ORDER BY relevance DESC
+    `, [keyword]);
   return posts;
 }
 
 
 export async function searchLocation(keyword) {
   const [locations] = await pool.query(`
-    SELECT *
+    SELECT *, MATCH(tags, name, description) AGAINST (?) AS relevance
     FROM Locations
-    WHERE tags LIKE ?
-    OR name LIKE ?
-    OR description LIKE ?
-    `, [`%${keyword}%`, `%${keyword}%`, `%${keyword}%`])
+    ORDER BY relevance DESC
+    `, [keyword])
   return locations;
 }
 

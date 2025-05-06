@@ -1,6 +1,6 @@
 import express from 'express';
 import { jwtDecoder } from './authentication.js';
-import {createPost, deletePost, getPost, searchPost} from '../config/mysqlconnectoin.js';
+import {createPost, deletePost, getPost, searchPost, updatePost} from '../config/mysqlconnectoin.js';
 import {upload, uploadMedia} from '../config/mediaHandling.js';
 // import post from './itinerary.js';
 // const express = require('express');
@@ -86,6 +86,52 @@ router.get('/:postid', async (req, res) => {
   console.log(retVal);
   return res.status(200).json({retVal});
 })
+
+//PUT Post
+//PUT /api/post/:postid
+//Returns 200 on success
+//For editing posts
+//Body: content media
+router.put('/:postid', async (req, res) => {
+  const {content, media} = req.body;
+  //Check if signed in
+  const token = await jwtDecoder(req.headers.authorization);
+  //if not signed in (401) or bad auth (403) 
+  if(!token){
+    console.log("No Authentication");
+    return res.sendStatus(401, "No Authentication");
+  }else if(token == -1){
+    console.log("Incorrect Authentication");
+    return res.sendStatus(403, "Incorrect Authentication");
+  }
+  //Get Post info
+  console.log("Looking for post");
+  let post = await getPost(req.params.postid);
+  [post] = post;
+  //if post doens't exist, return 404
+  if(!post){
+    return res.sendStatus(404, "Post Not Found");
+  } 
+  //Check if post user_id == token.userId
+  if(token.userId != post.user_id){
+    return res.sendStatus(400);
+  }
+  //if equal update
+  /**
+   * TO HANDLE WHAT IMAGES ARE UPDATED, HAVE FRONTEND SEND LIST OF
+   * URLS AND IF ONE IS MISSING THEN HANDLE THAT. IF ADDING AN IMAGE
+   * DO SAME AS WHEN CREATING POST. THEN UPDATE DB
+   */
+  //Check media changes
+  //Will probably need to add middleware to handle media upload
+  //update in db
+  const result = updatePost(req.params.postid, content, media);
+  console.log(result);
+  if(!result){
+    return res.sendStatus(500);
+  }
+  return res.sendStatus(200, "Post Updated");
+});
 
 //Delete Posts. Needs to be own post
 //DELETE /api/post/
