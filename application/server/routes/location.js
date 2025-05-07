@@ -45,14 +45,17 @@ router.post('/create', upload.array("files"), async (req, res) => {
 })
 
 //Search
-//GET /api/location/search?keyword=
+//GET /api/location/search?keyword=words+here&page={num}&limit={num}
 //return locations based on tags, name
 router.get('/search', async (req, res) => {
-  const {keyword} = req.query;
-  console.log("Searching for: ", keyword);
+  const keyword = req.query.keyword;
+  const page = parseInt(req.query.page) || 1;
+  const limit = parseInt(req.query.limit) || 20;
+  const offset = (page -1) * limit;
+  console.log("Searching for: %s\tWith page = %d\tWith limit = %d", keyword, page, limit);
   let retVal = {};
   try {
-    retVal = await searchLocation(keyword);
+    retVal = await searchLocation(keyword, limit, offset);
   } catch (error) {
     console.log(error);
     return res.sendStatus(400, "Bad Formatting");

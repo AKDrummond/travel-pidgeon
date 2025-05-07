@@ -84,12 +84,15 @@ export async function viewProfile(userId) {
   return {user, posts};
 }
 
-export async function searchProfile(keyword) {
+export async function searchProfile(keyword, limit, offset) {
   const [profiles] = await pool.query(`
     SELECT user_id, username, profile_picture_url, name, bio, 
     MATCH(username, name, bio) AGAINST (?) AS relevance
     FROM Users
-    `, [keyword]);
+    ORDER BY relevance DESC
+    LIMIT ?
+    OFFSET ?
+    `, [keyword, limit, offset]);
     return profiles;
 }
 
@@ -129,22 +132,28 @@ export async function deletePost(postid){
   return result;
 }
 
-export async function searchPost(keyword) {
+export async function searchPost(keyword, limit, offset) {
   const [posts] = await pool.query(`
     SELECT *, MATCH(post_content) AGAINST(?) AS relevance
     FROM Posts
     ORDER BY relevance DESC
-    `, [keyword]);
+    LIMIT ?
+    OFFSET ?
+    `, [keyword, limit, offset]);
   return posts;
 }
 
 
-export async function searchLocation(keyword) {
+export async function searchLocation(keyword, limit, offset) {
   const [locations] = await pool.query(`
-    SELECT *, MATCH(tags, name, description) AGAINST (?) AS relevance
+    SELECT *, MATCH(tags, name, description) AGAINST (? IN BOOLEAN MODE) 
+    AS relevance
     FROM Locations
     ORDER BY relevance DESC
-    `, [keyword])
+    LIMIT ?
+    OFFSET ?
+
+    `, [keyword, limit, offset]);
   return locations;
 }
 

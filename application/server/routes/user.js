@@ -85,16 +85,27 @@ router.post('/login', async (req, res) => {
   
 });
 
+//GET /api/location/search?keyword=words+here&page={num}&limit={num}
+//return locations based on tags, name
+// router.get('/search', async (req, res) => {
+//   const keyword = req.query.keyword;
+//   const page = parseInt(req.query.page) || 1;
+//   const limit = parseInt(req.query.limit) || 20;
+//   const offset = (page -1) * limit;
+
 //Search Profiles
-//GET /api/user/search?keyword=
+//GET /api/user/search?keyword=words+here&page={num}&limit={num}
 //return profiles based on username, bio, name.
 //specifically returns username, profile_picture_url, name, bio
 router.get('/search', async (req, res) => {
-  const {keyword} = req.query;
+  const keyword = req.query.keyword;
+  const page = parseInt(req.query.page) || 1;
+  const limit = parseInt(req.query.limit) || 20;
+  const offset = (page -1) * limit;
   console.log("Searching profiles for: ", keyword);
   let retVal = {};
   try {
-    retVal = await searchProfile(keyword);
+    retVal = await searchProfile(keyword, limit, offset);
   } catch (error) {
     console.log(error);
     return res.sendStatus(400, "Bad Formatting");
