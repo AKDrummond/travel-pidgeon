@@ -114,7 +114,6 @@ const HomePage = () => {
           </div>
         </div>
 
-        <h2 className="section-title">Top Picks</h2>
 
         {categories.map(cat => (
           <div key={cat} className="category-block">
