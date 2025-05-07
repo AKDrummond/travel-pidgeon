@@ -96,6 +96,17 @@ export async function searchProfile(keyword, limit, offset) {
     return profiles;
 }
 
+//locations, post, users
+export async function getSuggestions(keyword, type) {
+  const [suggestions] = await pool.query(`
+    SELECT location_id, name
+    FROM Locations
+    WHERE name LIKE (?) AND tags LIKE (?)
+    LIMIT 10
+    `, [`%${keyword}%`, `%${type}%`]);
+    return suggestions;
+}
+
 export async function createPost(userId, travelspotId, content, media) {
   const [post] = await pool.query(`
     INSERT INTO Posts (user_id, travelspot_id, post_content, post_media)

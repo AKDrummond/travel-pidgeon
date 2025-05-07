@@ -18,7 +18,7 @@ import iteneraryRouter from './server/routes/itinerary.js';
 import locationRouter from './server/routes/location.js';
 import postRouter from './server/routes/post.js';
 import mediaHandling from './server/config/mediaHandling.js';
-import { MulterError } from 'multer';
+import suggestRouter from './server/routes/suggestSearch.js';
 
 // const passRecRouter = require('./server/routes/password-recov');
 app.use('/api/user', userRouter);
@@ -26,6 +26,7 @@ app.use('/api/itenerary', iteneraryRouter);
 app.use('/api/location', locationRouter);
 app.use('/api/post', postRouter);
 app.use('/api/media', mediaHandling);
+app.use('/api/search', suggestRouter);
 
 // app.use(express.static(path.join(__dirname, 'client/build')));
 app.use(express.static(path.join(__dirname, 'client/build')));

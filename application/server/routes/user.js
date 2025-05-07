@@ -58,7 +58,7 @@ router.post('/signup', async (req,res) => {
 router.post('/login', async (req, res) => {
   //return session info
   const {username, password} = req.body;
-  console.log(username ,password);
+  // console.log(username ,password);
   try {
     const [userInfo] = await userLogIn(username);
     if(!userInfo){

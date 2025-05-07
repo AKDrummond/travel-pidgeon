@@ -87,6 +87,7 @@ router.get('/:locationid', async (req, res) => {
   //Really similar to View Profile
   let retVal = await getLocation(req.params.locationid);
   [retVal] = retVal;
+  console.log(retVal);
   if(!retVal){
     return res.status(404).send('Not Found');
   }
