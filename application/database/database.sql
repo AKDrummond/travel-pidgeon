@@ -109,6 +109,16 @@ CREATE TABLE IF NOT EXISTS Notifications (
     FOREIGN KEY (user_id) REFERENCES Users(user_id)
 );
 
+CREATE TABLE IF NOT EXISTS Bookmarks (
+    user_id INT NOT NULL,
+    itinerary_id INT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, itinerary_id),
+    FOREIGN KEY (user_id) REFERENCES Users(user_id),
+    FOREIGN KEY (itinerary_id) REFERENCES Itineraries(itinerary_id)
+);
+
+
 -- Modify Comments table to include a foreign key for Itineraries (One-to-Many)
 ALTER TABLE Comments
 ADD COLUMN itinerary_id INT,
