@@ -13,6 +13,8 @@ CREATE TABLE IF NOT EXISTS Users (
     profile_picture_url VARCHAR(2083), -- Supposed to be an AWS S3 URL
     name VARCHAR(255),
     bio TEXT,
+    followers_count INT DEFAULT 0,
+    following_count INT DEFAULT 0;
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
