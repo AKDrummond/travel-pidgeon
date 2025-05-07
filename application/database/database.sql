@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS Users (
     username VARCHAR(255) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
     profile_picture_url VARCHAR(2083), -- Supposed to be an AWS S3 URL
-    name VARCHAR(255),
+    name VARCHAR(255) NOT NULL,
     bio TEXT,
     followers_count INT DEFAULT 0,
     following_count INT DEFAULT 0;
@@ -41,12 +41,12 @@ CREATE TABLE IF NOT EXISTS Location_Views (
 CREATE TABLE IF NOT EXISTS Posts (
     post_id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
-    travelspot_id INT NOT NULL,
+    location_id INT NOT NULL,
     post_content TEXT,
     post_media VARCHAR(2083), -- AWS S3 URL for images/videos
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES Users(user_id),
-    FOREIGN KEY (travelspot_id) REFERENCES Locations(location_id)
+    FOREIGN KEY (location_id) REFERENCES Locations(location_id)
 );
 
 CREATE TABLE IF NOT EXISTS Comments (
@@ -62,12 +62,12 @@ CREATE TABLE IF NOT EXISTS Comments (
 CREATE TABLE IF NOT EXISTS Reviews (
     review_id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
-    travelspot_id INT NOT NULL,
+    location_id INT NOT NULL,
     review_rating INT,
     review_content TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES Users(user_id),
-    FOREIGN KEY (travelspot_id) REFERENCES Locations(location_id)
+    FOREIGN KEY (location_id) REFERENCES Locations(location_id)
 );
 
 CREATE TABLE IF NOT EXISTS Itineraries (
@@ -303,13 +303,13 @@ END $$
 DROP PROCEDURE IF EXISTS CreatePost $$
 CREATE PROCEDURE CreatePost(
     IN p_user_id INT,
-    IN p_travelspot_id INT,
+    IN p_location_id INT,
     IN p_post_content TEXT,
     IN p_post_media VARCHAR(2083)
 )
 BEGIN
-    INSERT INTO Posts(user_id, travelspot_id, post_content, post_media)
-    VALUES (p_user_id, p_travelspot_id, p_post_content, p_post_media);
+    INSERT INTO Posts(user_id, location_id, post_content, post_media)
+    VALUES (p_user_id, p_location_id, p_post_content, p_post_media);
 END $$
  
 DROP PROCEDURE IF EXISTS ViewPost $$
@@ -363,23 +363,23 @@ END $$
 DROP PROCEDURE IF EXISTS AddReview $$
 CREATE PROCEDURE AddReview(
     IN p_user_id INT,
-    IN p_travelspot_id INT,
+    IN p_location_id INT,
     IN p_review_rating INT,
     IN p_review_content TEXT
 )
 BEGIN
-    INSERT INTO Reviews(user_id, travelspot_id, review_rating, review_content)
-    VALUES (p_user_id, p_travelspot_id, p_review_rating, p_review_content);
+    INSERT INTO Reviews(user_id, location_id, review_rating, review_content)
+    VALUES (p_user_id, p_location_id, p_review_rating, p_review_content);
 END $$
 
 DROP PROCEDURE IF EXISTS ViewReviews $$
 CREATE PROCEDURE ViewReviews(
-    IN p_travelspot_id INT
+    IN p_location_id INT
 )
 BEGIN
     SELECT *
     FROM Reviews
-    WHERE travelspot_id = p_travelspot_id;
+    WHERE location_id = p_location_id;
 END $$
 
 -- Travel Itineraries
