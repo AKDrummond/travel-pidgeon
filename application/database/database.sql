@@ -118,6 +118,23 @@ CREATE TABLE IF NOT EXISTS Bookmarks (
     FOREIGN KEY (itinerary_id) REFERENCES Itineraries(itinerary_id)
 );
 
+CREATE TABLE IF NOT EXISTS Accounts (
+    account_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,  -- owner
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES Users(user_id)
+);
+
+CREATE TABLE IF NOT EXISTS Profiles (
+    profile_id INT AUTO_INCREMENT PRIMARY KEY,
+    account_id INT NOT NULL,
+    profile_name VARCHAR(100) NOT NULL,
+    avatar_url VARCHAR(2083),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (account_id) REFERENCES Accounts(account_id)
+);
+
+
 
 -- Modify Comments table to include a foreign key for Itineraries (One-to-Many)
 ALTER TABLE Comments
