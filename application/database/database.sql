@@ -120,7 +120,7 @@ CREATE TABLE IF NOT EXISTS Bookmarks (
 
 CREATE TABLE IF NOT EXISTS Accounts (
     account_id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id INT NOT NULL,  -- owner
+    user_id INT NOT NULL,  -- Owner
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES Users(user_id)
 );
