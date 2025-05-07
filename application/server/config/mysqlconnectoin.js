@@ -165,6 +165,15 @@ export async function getLocation(locationid) {
     `, [locationid]);
   return locationInfo;
 }
+export async function deleteLocation(locationid){
+  const [result] = await pool.query(`
+    DELETE 
+    FROM Locations
+    WHERE location_id = ? 
+    `, [locationid]);
+  console.log("in mysqlconnection", result);
+  return result;
+}
 
 export async function getAllLocations() {
   const [locationInfo] = await pool.query(`

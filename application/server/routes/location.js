@@ -1,7 +1,7 @@
 import express from 'express';
 // const express = require('express');
 const router = express.Router();
-import {addLocation, getLocation, searchLocation, getAllLocations} from '../config/mysqlconnectoin.js';
+import {addLocation, getLocation, searchLocation, getAllLocations, deletePost, deleteLocation} from '../config/mysqlconnectoin.js';
 import {privateKey, jwtDecoder} from './authentication.js';
 import {upload, uploadMedia} from '../config/mediaHandling.js';
 // const mysqlObj  = require('../config/mysqlconnectoin');
@@ -91,6 +91,44 @@ router.get('/:locationid', async (req, res) => {
     return res.status(404).send('Not Found');
   }
   return res.status(200).json({retVal});
+})
+
+//Delete Location. Needs to be own location
+//DELETE /api/location/:locationid
+//body: jwt
+router.delete('/:locationid', async (req, res) => {
+  //Check if signed in
+  const token = await jwtDecoder(req.headers.authorization);
+    //not signed in return not signed in 
+    if(!token){
+      console.log("No Authentication");
+      return res.sendStatus(401, "No Authentication");
+    }else if(token == -1){
+      console.log("Incorrect Authentication");
+      return res.sendStatus(403, "Incorrect Authentication");
+    }
+    // console.log("Token: ", token);
+  //Get user id for the post want to delete
+  console.log("Looking for location");
+  let location = await getLocation(req.params.locationid);
+  [location] = location;
+  if(!location){
+    return res.sendStatus(404, "Location Not Found");
+  } 
+  console.log("Location found");
+  if(token.userId != location.user_id){
+    return res.sendStatus(400);
+  }
+    //If not owner of the post return wrong
+  //User owns the post, delete
+  console.log(location);
+  const result = await deleteLocation(location.location_id);
+  console.log("Result: ", result.affectedRows);
+  if(result.affectedRows == 1){
+    return res.sendStatus(204);
+  }
+  //Success? return success
+  return res.sendStatus(500);
 })
 
   // module.exports = router;
