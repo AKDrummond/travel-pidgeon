@@ -11,6 +11,7 @@ import NotFound from "./pages/NotFound";
 import EditLocation from "./pages/EditLocation";
 import Profile from "./pages/Profile";
 import TermsOfService from "./pages/TermsOfService";
+import FabOverlay from './pages/FabOverlay';
 import Header from "./pages/Header";
 import Footer from "./pages/Footer";
 import WorkOpportunities from './pages/WorkOpportunities';
@@ -19,7 +20,7 @@ import Itinerary from "./pages/Itinerary";
 import CreateItinerary from "./pages/CreateItinerary";
 //import EditItinerary from "./pages/EditItinerary";
 import ViewItinerary from "./pages/ViewItinerary";
-import FabOverlay from './pages/FabOverlay';
+import PrivacyPolicy from './pages/PrivacyPolicy';
 
 
 
@@ -45,6 +46,7 @@ function App() {
           <Route path="/Profile/:profileid" element={<Profile />}></Route>
           <Route path="/EditProfile/:profileid" element={<EditProfile />}></Route>
           <Route path="/terms" element={<TermsOfService />}></Route>
+          <Route path="/privacy" element={<PrivacyPolicy />}></Route>
           <Route path="/work" element={<WorkOpportunities />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
