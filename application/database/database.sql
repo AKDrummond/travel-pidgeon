@@ -11,12 +11,13 @@ CREATE TABLE IF NOT EXISTS Users (
     username VARCHAR(255) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
     profile_picture_url VARCHAR(2083), -- Supposed to be an AWS S3 URL
-    name VARCHAR(255) NOT NULL,
+    name VARCHAR(255),
     bio TEXT,
     followers_count INT DEFAULT 0,
     following_count INT DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FULLTEXT (username, name, bio)
 );
 
 CREATE TABLE IF NOT EXISTS Locations (
@@ -28,17 +29,18 @@ CREATE TABLE IF NOT EXISTS Locations (
     location POINT NOT NULL, -- Geographical coordinates (longitude, latitude)
     media_url VARCHAR(2083), -- AWS S3 URL for images/videos
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES Users(user_id)
+    FOREIGN KEY (user_id) REFERENCES Users(user_id),
+    FULLTEXT (name, description, tags)
 );
 
-CREATE TABLE VisitedLocations (  --relations table for users and locations 
-    user_id INT NOT NULL,
-    location_id INT NOT NULL,
-    visited_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (user_id, location_id),
-    FOREIGN KEY (user_id) REFERENCES users(user_id),
-    FOREIGN KEY (location_id) REFERENCES locations(location_id)
-);
+-- CREATE TABLE VisitedLocations (  -- relations table for users and locations 
+--     user_id INT NOT NULL,
+--     location_id INT NOT NULL,
+--     visited_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+--     PRIMARY KEY (user_id, location_id),
+--     FOREIGN KEY (user_id) REFERENCES users(user_id),
+--     FOREIGN KEY (location_id) REFERENCES locations(location_id)
+-- );
 
 
 CREATE TABLE IF NOT EXISTS Location_Views (
@@ -51,12 +53,13 @@ CREATE TABLE IF NOT EXISTS Location_Views (
 CREATE TABLE IF NOT EXISTS Posts (
     post_id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
-    location_id INT NOT NULL,
+    location_id INT,
     post_content TEXT,
     post_media VARCHAR(2083), -- AWS S3 URL for images/videos
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES Users(user_id),
-    FOREIGN KEY (location_id) REFERENCES Locations(location_id)
+    FOREIGN KEY (location_id) REFERENCES Locations(location_id),
+    FULLTEXT (post_content)
 );
 
 CREATE TABLE IF NOT EXISTS SavedPosts (
@@ -104,46 +107,45 @@ CREATE TABLE IF NOT EXISTS Itineraries (
     itinerary_title VARCHAR(255) NOT NULL,
     itinerary_content TEXT,
     itinerary_media VARCHAR(2083), -- AWS S3 URL for images/videos
-    destination_list TEXT,        -- comma-separated list of location IDs
     itinerary_description TEXT,      
-    planned_time DATETIME,
+    plan VARCHAR(2083), 
     shared_users TEXT,           -- comma-separated list of user IDs
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES Users(user_id)
 );
 
-CREATE TABLE IF NOT EXISTS messages (
-    message_id INT AUTO_INCREMENT PRIMARY KEY,
-    sender_profile_id INT NOT NULL,
-    receiver_profile_id INT NOT NULL,
-    message_content TEXT NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (sender_profile_id) REFERENCES Profiles(profile_id) ON DELETE CASCADE,
-    FOREIGN KEY (receiver_profile_id) REFERENCES Profiles(profile_id) ON DELETE CASCADE
-);
+-- CREATE TABLE IF NOT EXISTS messages (
+--     message_id INT AUTO_INCREMENT PRIMARY KEY,
+--     sender_user_id INT NOT NULL,
+--     receiver_user_id INT NOT NULL,
+--     message_content TEXT NOT NULL,
+--     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+--     CONSTRAINT fk_sender FOREIGN KEY (sender_user_id) REFERENCES users(user_id) ON DELETE CASCADE ON UPDATE CASCADE,
+--     CONSTRAINT fk_receiver FOREIGN KEY (receiver_user_id) REFERENCES users(user_id) ON DELETE CASCADE ON UPDATE CASCADE
+-- );
 
-CREATE TABLE IF NOT EXISTS Notifications (
-  notification_id INT AUTO_INCREMENT PRIMARY KEY,
-  user_id INT NOT NULL,                    -- recipient of the notification
-  message TEXT,
-  is_read BOOLEAN DEFAULT FALSE,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  type ENUM('like', 'comment', 'follow') NOT NULL,
-  source_user_id INT,                      -- who triggered the notification
-  post_id INT DEFAULT NULL,                -- nullable; only for likes/comments
+-- CREATE TAB-- LE IF NOT EXISTS Notifications (
+--   notification_id INT AUTO_INCREMENT PRIMARY KEY,
+--   user_id INT NOT NULL,                    -- recipient of the notification
+--   message TEXT,
+--   is_read BOOLEAN DEFAULT FALSE,
+--   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+--   type ENUM('like', 'comment', 'follow') NOT NULL,
+--   source_user_id INT,                      -- who triggered the notification
+--   post_id INT DEFAULT NULL,                -- nullable; only for likes/comments
 
-  FOREIGN KEY (source_user_id) REFERENCES Users(user_id) ON DELETE CASCADE,
-  FOREIGN KEY (post_id) REFERENCES Posts(post_id) ON DELETE CASCADE,
-  FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE
-);
+--   FOREIGN KEY (source_user_id) REFERENCES Users(user_id) ON DELETE CASCADE,
+--   FOREIGN KEY (post_id) REFERENCES Posts(post_id) ON DELETE CASCADE,
+--   FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE
+-- );
 
-CREATE TABLE IF NOT EXISTS NotificationSettings (
-    user_id INT PRIMARY KEY,
-    notify_likes BOOLEAN DEFAULT TRUE,
-    notify_comments BOOLEAN DEFAULT TRUE,
-    notify_follows BOOLEAN DEFAULT TRUE,
-    FOREIGN KEY (user_id) REFERENCES Users(user_id)
-);
+-- CREATE TABLE IF NOT EXISTS NotificationSettings (
+--     user_id INT PRIMARY KEY,
+--     notify_likes BOOLEAN DEFAULT TRUE,
+--     notify_comments BOOLEAN DEFAULT TRUE,
+--     notify_follows BOOLEAN DEFAULT TRUE,
+--     FOREIGN KEY (user_id) REFERENCES Users(user_id)
+-- );
 
 CREATE TABLE IF NOT EXISTS Bookmarks (
     user_id INT NOT NULL,
@@ -191,13 +193,13 @@ CREATE TABLE IF NOT EXISTS PostTags (
     FOREIGN KEY (tag_id) REFERENCES Tags(tag_id)
 );
 
-CREATE TABLE IF NOT EXISTS LocationCategories (
-    location_id INT NOT NULL,
-    category_id INT NOT NULL,
-    PRIMARY KEY (location_id, category_id),
-    FOREIGN KEY (location_id) REFERENCES Locations(location_id),
-    FOREIGN KEY (category_id) REFERENCES Categories(category_id)
-);
+-- CREATE TABLE IF NOT EXISTS LocationCategories (
+--     location_id INT NOT NULL,
+--     category_id INT NOT NULL,
+--     PRIMARY KEY (location_id, category_id),
+--     FOREIGN KEY (location_id) REFERENCES Locations(location_id),
+--     FOREIGN KEY (category_id) REFERENCES Categories(category_id)
+-- );
 
 -- Modify Comments table to include a foreign key for Itineraries (One-to-Many)
 ALTER TABLE Comments
@@ -216,6 +218,7 @@ CREATE TABLE IF NOT EXISTS Itinerary_Locations (
     FOREIGN KEY (itinerary_id) REFERENCES Itineraries(itinerary_id) ON DELETE CASCADE,
     FOREIGN KEY (location_id) REFERENCES Locations(location_id) ON DELETE CASCADE
 );
+
 
 -- Roles Table
 CREATE TABLE Roles (
@@ -256,7 +259,7 @@ CREATE TABLE Permissions (
 CREATE INDEX idx_viewed_at ON Location_Views(viewed_at);
 
 -- Index for faster joins on Posts by location
-CREATE INDEX idx_post_location ON Posts(travelspot_id);  
+-- CREATE INDEX idx_-- post_location ON Posts(travelspot_id);  
 
 -- Index for filtering Locations by created time
 CREATE INDEX idx_location_created_at ON Locations(created_at);
@@ -277,7 +280,7 @@ GROUP BY l.location_id
 ORDER BY view_count DESC
 LIMIT 10; 
 
---Top locations this month
+-- Top locations this month
 SELECT l.location_id, l.name, COUNT(v.view_id) AS view_count
 FROM Locations l
 JOIN Location_Views v ON l.location_id = v.location_id
@@ -286,7 +289,7 @@ GROUP BY l.location_id
 ORDER BY view_count DESC
 LIMIT 10;
 
---Top locations all time 
+-- Top locations all time 
 SELECT l.location_id, l.name, COUNT(v.view_id) AS view_count
 FROM Locations l
 JOIN Location_Views v ON l.location_id = v.location_id
@@ -294,11 +297,11 @@ GROUP BY l.location_id
 ORDER BY view_count DESC
 LIMIT 10;
 
---only user can view saved posts
-SELECT P.*
-FROM Posts P
-JOIN SavedPosts SP ON P.post_id = SP.post_id
-WHERE SP.user_id = CURRENT_USER_ID;
+-- only user can view saved posts
+-- SELECT P.*
+-- FROM Posts P
+-- JOIN SavedPosts SP ON P.post_id = SP.post_id
+-- WHERE SP.user_id = CURRENT_USER_ID;
 
 -- ===============================
 -- Stored Procedures
@@ -410,28 +413,28 @@ END $$
 -- Search Functionality
 
 DROP PROCEDURE IF EXISTS Search $$
-CREATE PROCEDURE Search(
-    IN p_keyword VARCHAR(255)
-)
-BEGIN
-    -- Searches both Locations (by name) and Posts (by content)
-    SELECT * FROM Locations WHERE name LIKE CONCAT('%', p_keyword, '%')
-    UNION
-    SELECT * FROM Posts WHERE post_content LIKE CONCAT('%', p_keyword, '%');
-END $$
+-- CREATE PROCEDURE Search(
+--     IN p_keyword VARCHAR(255)
+-- )
+-- BEGIN
+--     -- Searches both Locations (by name) and Posts (by content)
+--     SELECT * FROM Locations WHERE name LIKE CONCAT('%', p_keyword, '%')
+--     UNION
+--     SELECT * FROM Posts WHERE post_content LIKE CONCAT('%', p_keyword, '%');
+-- END $$
 
 -- Comments
 
-DROP PROCEDURE IF EXISTS AddComment $$
-CREATE PROCEDURE AddComment(
-    IN p_user_id INT,
-    IN p_post_id INT,
-    IN p_comment_content TEXT
-)
-BEGIN
-    INSERT INTO Comments(user_id, post_id, comment_content)
-    VALUES (p_user_id, p_post_id, p_comment_content);
-END $$
+-- DROP PROCEDURE IF EXISTS AddComment $$
+-- CREATE PROCEDURE AddComment(
+--     IN p_user_id INT,
+--     IN p_post_id INT,
+--     IN p_comment_content TEXT
+-- )
+-- BEGIN
+--     INSERT INTO Comments(user_id, post_id, comment_content)
+--     VALUES (p_user_id, p_post_id, p_comment_content);
+-- END $$
 
 DROP PROCEDURE IF EXISTS ViewComments $$
 CREATE PROCEDURE ViewComments(
