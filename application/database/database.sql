@@ -127,6 +127,14 @@ CREATE TABLE IF NOT EXISTS Notifications (
   FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE
 );
 
+CREATE TABLE NotificationSettings (
+    user_id INT PRIMARY KEY,
+    notify_likes BOOLEAN DEFAULT TRUE,
+    notify_comments BOOLEAN DEFAULT TRUE,
+    notify_follows BOOLEAN DEFAULT TRUE,
+    FOREIGN KEY (user_id) REFERENCES Users(user_id)
+);
+
 
 CREATE TABLE IF NOT EXISTS Bookmarks (
     user_id INT NOT NULL,
