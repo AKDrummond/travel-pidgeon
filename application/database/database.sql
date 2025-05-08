@@ -59,6 +59,15 @@ CREATE TABLE IF NOT EXISTS Comments (
     FOREIGN KEY (post_id) REFERENCES Posts(post_id)
 );
 
+CREATE TABLE Likes (
+    user_id INT NOT NULL,
+    post_id INT NOT NULL,
+    liked_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, post_id),
+    FOREIGN KEY (user_id) REFERENCES Users(user_id),
+    FOREIGN KEY (post_id) REFERENCES Posts(post_id)
+);
+
 CREATE TABLE IF NOT EXISTS Reviews (
     review_id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
@@ -104,13 +113,20 @@ CREATE TABLE IF NOT EXISTS Messages (
 );
 
 CREATE TABLE IF NOT EXISTS Notifications (
-    notification_id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id INT NOT NULL,
-    message TEXT,
-    is_read BOOLEAN DEFAULT FALSE,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES Users(user_id)
+  notification_id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,                    -- recipient of the notification
+  message TEXT,
+  is_read BOOLEAN DEFAULT FALSE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  type ENUM('like', 'comment', 'follow') NOT NULL,
+  source_user_id INT,                      -- who triggered the notification
+  post_id INT DEFAULT NULL,                -- nullable; only for likes/comments
+
+  FOREIGN KEY (source_user_id) REFERENCES Users(user_id) ON DELETE CASCADE,
+  FOREIGN KEY (post_id) REFERENCES Posts(post_id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE
 );
+
 
 CREATE TABLE IF NOT EXISTS Bookmarks (
     user_id INT NOT NULL,
