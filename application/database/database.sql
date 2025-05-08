@@ -101,24 +101,14 @@ CREATE TABLE IF NOT EXISTS Itineraries (
     FOREIGN KEY (user_id) REFERENCES Users(user_id)
 );
 
-CREATE TABLE IF NOT EXISTS Messages (
+CREATE TABLE IF NOT EXISTS messages (
     message_id INT AUTO_INCREMENT PRIMARY KEY,
     sender_user_id INT NOT NULL,
     receiver_user_id INT NOT NULL,
     message_content TEXT NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    
-    CONSTRAINT fk_sender
-        FOREIGN KEY (sender_user_id)
-        REFERENCES Users(user_id)
-        ON DELETE CASCADE
-        ON UPDATE CASCADE,
-        
-    CONSTRAINT fk_receiver
-        FOREIGN KEY (receiver_user_id)
-        REFERENCES Users(user_id)
-        ON DELETE CASCADE
-        ON UPDATE CASCADE
+    CONSTRAINT fk_sender FOREIGN KEY (sender_user_id) REFERENCES users(user_id) ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT fk_receiver FOREIGN KEY (receiver_user_id) REFERENCES users(user_id) ON DELETE CASCADE ON UPDATE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS Notifications (
@@ -198,14 +188,10 @@ CREATE TABLE IF NOT EXISTS LocationCategories (
     FOREIGN KEY (category_id) REFERENCES Categories(category_id)
 );
 
-
-
 -- Modify Comments table to include a foreign key for Itineraries (One-to-Many)
 ALTER TABLE Comments
 ADD COLUMN itinerary_id INT,
 ADD CONSTRAINT fk_comments_itinerary FOREIGN KEY (itinerary_id) REFERENCES Itineraries(itinerary_id) ON DELETE CASCADE;
-
-
 
 -- Creates a junction table to establish Many-to-Many between Itineraries and Locations
 CREATE TABLE Itinerary_Locations (
@@ -298,7 +284,6 @@ SELECT P.*
 FROM Posts P
 JOIN SavedPosts SP ON P.post_id = SP.post_id
 WHERE SP.user_id = CURRENT_USER_ID;
-
 
 -- ===============================
 -- Stored Procedures
