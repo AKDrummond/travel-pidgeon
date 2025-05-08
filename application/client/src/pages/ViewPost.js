@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import './ViewPost.css';
-import Header from './Header';
-import Footer from './Footer';
 import axios from 'axios';
 
 const ViewPost = () => {
@@ -33,7 +31,6 @@ const ViewPost = () => {
 
   return (
     <>
-      <Header />
       <div className="view-post-container">
         {post && (
           <div className="post-content">
@@ -76,7 +73,6 @@ const ViewPost = () => {
           )}
         </div>
       </div>
-      <Footer />
     </>
   );
 };
