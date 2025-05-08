@@ -36,7 +36,10 @@ router.post('/create', upload.array("files"), async (req, res) => {
     return res.sendStatus(403, "Incorrect Authentication");
   }
   console.log("Authenticated Successfully");
-  const {travelspotId, content} = req.body;
+  let {travelspotId, content} = req.body;
+  if(!travelspotId){
+    travelspotId = 1;
+  }
   console.log("travelspotId: ", travelspotId);
   let created = '';
   try {
