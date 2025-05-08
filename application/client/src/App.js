@@ -16,6 +16,10 @@ import Footer from "./pages/Footer";
 import WorkOpportunities from './pages/WorkOpportunities';
 import EditProfile from './pages/EditProfile';
 import Itinerary from "./pages/Itinerary";
+import CreateItinerary from "./pages/CreateItinerary";
+//import EditItinerary from "./pages/EditItinerary";
+//import ViewItinerary from "./pages/ViewItinerary";
+
 
 
 
@@ -32,12 +36,10 @@ function App() {
           <Route path="/search" element={<SearchPage />} />
           <Route path="/CreateLocation" element={<CreateLocation />} />
           <Route path="/ViewLocation/:locationid" element={<ViewLocation />} />
+          <Route path="/CreateItinerary" element={<CreateItinerary />} />
           <Route path="/about" element={<TeamPage />} />
           <Route path="/home" element={<HomePage />}></Route>
-          <Route
-            path="/EditLocation/:locationid"
-            element={<EditLocation />}
-          ></Route>
+          <Route path="/EditLocation/:locationid" element={<EditLocation />}></Route>
           <Route path="/Profile/:profileid" element={<Profile />}></Route>
           <Route path="/EditProfile/:profileid" element={<EditProfile />}></Route>
           <Route path="/terms" element={<TermsOfService />}></Route>
