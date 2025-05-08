@@ -16,7 +16,7 @@ const Profile = () => {
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const res = await axios.get(`/api/profile/${profileid}`);
+        const res = await axios.get(`/api/user/${profileid}`);
         setProfile(res.data);
       } catch {
         setProfile({ username: 'John Doe', followers: '123 following · 456 followers' });
@@ -26,19 +26,24 @@ const Profile = () => {
   }, [profileid]);
 
   useEffect(() => {
-    const fetchContent = async () => {
-      try {
-        const res = await axios.get(`/api/profile/${profileid}/${activeTab}?sort=${sortedBy}`);
-        setContent(res.data);
-      } catch {
-        setContent([
-          { name: 'Location1', likes: 10, date: '2024-01-01' },
-          { name: 'Location2', likes: 5, date: '2024-01-03' }
-        ]);
-      }
+    if (!profile) return;
+
+    const sortContent = (items) => {
+      return [...items].sort((a, b) => {
+        if (sortedBy === 'likes') return (b.likes || 0) - (a.likes || 0);
+        return new Date(b.date || b.created_at) - new Date(a.date || a.created_at);
+      });
     };
-    fetchContent();
-  }, [activeTab, sortedBy, profileid]);
+
+    const tabData = {
+      posts: profile.posts || [],
+      itineraries: profile.itineraries || [],
+      saved: profile.saved || [],
+      locations: profile.locations || []
+    };
+
+    setContent(sortContent(tabData[activeTab] || []));
+  }, [activeTab, sortedBy, profile]);
 
   return (
     <>
@@ -47,7 +52,7 @@ const Profile = () => {
         <div className="profile-header">
           <div className="profile-pic">
             PP
-            <div className="edit-icon" onClick={() => navigate('/edit_profile')}>✎</div>
+            <div className="edit-icon" onClick={() => navigate(`/editprofile/${profileid}`)}>✎</div>
           </div>
           <div className="profile-info">
             <h2>{profile?.username}</h2>
@@ -88,6 +93,7 @@ const Profile = () => {
 
         <button className="fab" onClick={() => navigate('/createlocation')}>+</button>
       </div>
+      <Footer />
     </>
   );
 };
