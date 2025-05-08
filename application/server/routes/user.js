@@ -114,18 +114,31 @@ router.get('/search', async (req, res) => {
 // GET /api/user/:userId
 // return username, posts, (add later: follows, following, bio, liked, saved)
 router.get("/:userId", async (req,res) =>{
+  console.log("Original Request: \n", req.originalUrl);
   //Return user info
-  let {user, posts} = await viewProfile(req.params.userId);
+  let {user, posts, locations, itineraries} = await viewProfile(req.params.userId);
   [user] = user;
   if(!user){
     return res.sendStatus(404,'Could not find user');
   }
-
+  console.log("The Resulting json:\n",
+    {
+      "username":user.username,
+      "bio":user.bio,
+      "profilePicture":user.profile_picture_url,
+      "posts":posts,
+      "locations": locations,
+      "itineraries":itineraries
+    }
+  )
+  //TODO: INLUDE Itinerary, locations, saved
   return res.status(200).json({
     "username":user.username,
     "bio":user.bio,
     "profilePicture":user.profile_picture_url,
-    "posts":posts
+    "posts":posts,
+    "locations": locations,
+    "itineraries":itineraries
   });
 });
 

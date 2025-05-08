@@ -67,6 +67,7 @@ export async function updateProfile(username,bio, url, user_id) {
   return result;
 }
 
+//TODO: Add itinerary, locations, saved
 export async function viewProfile(userId) {
   const [user] = await pool.query(`
     SELECT * 
@@ -81,7 +82,18 @@ export async function viewProfile(userId) {
     WHERE user_id = ?
     `, [userId]);
 
-  return {user, posts};
+  const [locations] = await pool.query(`
+    SELECT * 
+    FROM Locations
+    WHERE user_id = ?
+    `, [userId]);
+  const [itineraries] = await pool.query(`
+    SELECT * 
+    FROM Itineraries
+    WHERE user_id = ?
+    `, [userId]);
+
+  return {user, posts, locations, itineraries};
 }
 
 export async function searchProfile(keyword, limit, offset) {
