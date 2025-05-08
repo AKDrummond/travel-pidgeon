@@ -248,6 +248,22 @@ CREATE TABLE Permissions (
 );
 
 -- ===============================
+-- Indexes
+-- ===============================
+
+-- Index to speed up time-based view queries
+CREATE INDEX idx_viewed_at ON Location_Views(viewed_at);
+
+-- Index for faster joins on Posts by location
+CREATE INDEX idx_post_location ON Posts(travelspot_id);  -- or location_id if you rename it
+
+-- Index for filtering Locations by created time
+CREATE INDEX idx_location_created_at ON Locations(created_at);
+
+-- Index to speed up comment lookups by post
+CREATE INDEX idx_comment_post ON Comments(post_id);
+
+-- ===============================
 -- Queries
 -- ===============================
 
