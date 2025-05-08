@@ -49,6 +49,15 @@ CREATE TABLE IF NOT EXISTS Posts (
     FOREIGN KEY (location_id) REFERENCES Locations(location_id)
 );
 
+CREATE TABLE SavedPosts (
+    user_id INT NOT NULL,
+    post_id INT NOT NULL,
+    saved_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, post_id),
+    FOREIGN KEY (user_id) REFERENCES Users(user_id),
+    FOREIGN KEY (post_id) REFERENCES Posts(post_id)
+);
+
 CREATE TABLE IF NOT EXISTS Comments (
     comment_id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
@@ -134,7 +143,6 @@ CREATE TABLE NotificationSettings (
     notify_follows BOOLEAN DEFAULT TRUE,
     FOREIGN KEY (user_id) REFERENCES Users(user_id)
 );
-
 
 CREATE TABLE IF NOT EXISTS Bookmarks (
     user_id INT NOT NULL,
@@ -268,6 +276,13 @@ JOIN Location_Views v ON l.location_id = v.location_id
 GROUP BY l.location_id
 ORDER BY view_count DESC
 LIMIT 10;
+
+--only user can view saved posts
+SELECT P.*
+FROM Posts P
+JOIN SavedPosts SP ON P.post_id = SP.post_id
+WHERE SP.user_id = CURRENT_USER_ID;
+
 
 -- ===============================
 -- Stored Procedures
