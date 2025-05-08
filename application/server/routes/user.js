@@ -86,13 +86,8 @@ router.post('/login', async (req, res) => {
   
 });
 
-//GET /api/location/search?keyword=words+here&page={num}&limit={num}
-//return locations based on tags, name
-// router.get('/search', async (req, res) => {
-//   const keyword = req.query.keyword;
-//   const page = parseInt(req.query.page) || 1;
-//   const limit = parseInt(req.query.limit) || 20;
-//   const offset = (page -1) * limit;
+//TODO:
+//ROUTE for checking if valid JWT
 
 //Search Profiles
 //GET /api/user/search?keyword=words+here&page={num}&limit={num}
@@ -273,7 +268,7 @@ router.put('/editProfile', upload.single("picture"), async (req,res) =>{
   //Put passed vals into database
   let success = '';
   try {
-    success = updateProfile(username, bio, url, token.userId);
+    success = await updateProfile(username, bio, url, token.userId);
     if(!success){
       console.log("Error updating Profile");
       return res.sendStatus(500);

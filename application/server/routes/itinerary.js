@@ -1,7 +1,67 @@
 // const express = require('express');
 import express from 'express';
 const router = express.Router();
-// URL /api/itenerary/
+import {upload, uploadMedia} from '../config/mediaHandling.js';
 
-// module.exports = router;
+
+//Create Itinerary
+// POST /api/itinerary/create
+//body: userid, title, content, destList, plannedTime, sharedUsers
+router.post('/create', upload.single("file"), async (req, res) => {
+    const {userid, title, content, destList, plannedTime, sharedUsers} = req.body;
+    const token = await jwtDecoder(req.headers.authorization)
+    if(!token){
+      return res.sendStatus(401, "No Authentication");
+    }else if(token == -1){
+      return res.sendStatus(403, "Incorrect Authentication");
+    }
+    let result, url = '';
+    if(req.file){
+        try {
+            console.log("Uploading media");
+            result = await uploadMedia(req.file);
+            console.log("Result: ",result);
+            if(!result){
+                return res.sendStatus(500, "Could not upload media");
+            }
+            
+        } catch (error) {
+            console.log("Couldn't upload Itinerary Media");
+            res.sendStatus(500, "Could not upload media");
+        }
+    }else{
+        url = '';
+    }
+    let success = '';
+    try {
+        success = 'ture';//await ;
+        if(!success){
+            console.log("Error Creating Itinerary");
+            return res.sendStatus(500);
+        }
+    } catch (error) {
+        console.log("Couldn't Create Itinerary\n", error);
+        return res.sendStatus(500, "Could not create Itinerary");
+    }
+    return res.sendStatus(200, "Itinerary Created");
+});
+
+//GET itinerary
+//GET /api/itinerary/:itineraryid
+//Returns itenerary_id, user_id, itinerary_title, itinerary_content, itinerary_media
+//  destination_list, planned_time, shared_users
+router.get('/:itineraryid', async (req, res) => {
+  let retVal = 'trur'; //await ;
+  [retVal] = retVal;
+  console.log(retVal);
+  if(!retVal){
+    return res.sendStatus(404, 'Not Found');
+  }
+  return res.status(200).json({retVal});
+});
+
+//Update Itinerary
+//PUT /api/itinerary/edit
+
+
 export default router;
