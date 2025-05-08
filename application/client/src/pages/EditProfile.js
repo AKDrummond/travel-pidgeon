@@ -7,32 +7,45 @@ const EditProfile = () => {
   const [user, setUser] = useState({
     username: '',
     bio: '',
-    profilePic: '/profile-pic.png',
+    profilePicture: '/profile-pic.png',
   });
 
   const [email, setEmail] = useState('');
-  const [emailCode, setEmailCode] = useState('');
   const [passwordData, setPasswordData] = useState({
     current: '',
     new: '',
     confirm: '',
-    code: '',
   });
 
   useEffect(() => {
     const fetchUser = async () => {
       try {
         const token = localStorage.getItem('token');
-        const res = await axios.get('/api/user/profile', {
+        const res = await axios.get(`/api/user/${getUserIdFromToken()}`, {
           headers: { Authorization: token },
         });
-        setUser(res.data);
+        setUser({
+          username: res.data.username || '',
+          bio: res.data.bio || '',
+          profilePicture: res.data.profilePicture || '/profile-pic.png',
+        });
       } catch {
-        alert('Failed to fetch user');
+        alert('Failed to fetch user profile');
       }
     };
     fetchUser();
   }, []);
+
+  const getUserIdFromToken = () => {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) return '';
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      return payload.userId;
+    } catch {
+      return '';
+    }
+  };
 
   const triggerUpload = () => fileInputRef.current.click();
 
@@ -41,36 +54,72 @@ const EditProfile = () => {
     if (!file) return;
 
     const formData = new FormData();
-    formData.append('profilePic', file);
+    formData.append('picture', file);
+    formData.append('username', user.username);
+    formData.append('bio', user.bio);
 
     try {
       const token = localStorage.getItem('token');
-      const res = await axios.post('/api/user/uploadProfilePic', formData, {
+      await axios.put('/api/user/editProfile', formData, {
         headers: {
           Authorization: token,
           'Content-Type': 'multipart/form-data',
         },
       });
-      setUser((prev) => ({ ...prev, profilePic: res.data.url }));
+      setUser((prev) => ({
+        ...prev,
+        profilePicture: URL.createObjectURL(file),
+      }));
     } catch {
       alert('Image upload failed');
     }
   };
 
-  const handleSave = async () => {
+  const handleSaveProfile = async () => {
     try {
       const token = localStorage.getItem('token');
-      await axios.post('/api/user/update', {
+      await axios.put('/api/user/editProfile', {
         username: user.username,
         bio: user.bio,
-        email,
-        emailCode,
-        passwordData,
-      }, { headers: { Authorization: token } });
-
-      alert('Profile updated!');
+      }, {
+        headers: { Authorization: token },
+      });
+      alert('Profile info updated!');
     } catch {
-      alert('Save failed');
+      alert('Failed to save profile');
+    }
+  };
+
+  const handleChangeEmail = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      await axios.put('/api/user/chgemail', {
+        newEmail: email,
+      }, {
+        headers: { Authorization: token },
+      });
+      alert('Email changed!');
+    } catch {
+      alert('Failed to change email');
+    }
+  };
+
+  const handleChangePassword = async () => {
+    if (passwordData.new !== passwordData.confirm) {
+      alert("New passwords don't match");
+      return;
+    }
+    try {
+      const token = localStorage.getItem('token');
+      await axios.put('/api/user/chgpassword', {
+        newPass: passwordData.new,
+        oldPass: passwordData.current,
+      }, {
+        headers: { Authorization: token },
+      });
+      alert('Password changed!');
+    } catch {
+      alert('Failed to change password');
     }
   };
 
@@ -80,7 +129,7 @@ const EditProfile = () => {
 
       <div className="profile-section">
         <div className="profile-pic-area" onClick={triggerUpload}>
-          <img src={user.profilePic} alt="Profile" />
+          <img src={user.profilePicture} alt="Profile" />
           <button className="upload-btn">+</button>
           <input type="file" ref={fileInputRef} onChange={handlePicUpload} style={{ display: 'none' }} />
         </div>
@@ -97,18 +146,41 @@ const EditProfile = () => {
       />
       <span>{user.bio.length}/60</span>
 
-      <label>Email</label>
-      <input type="password" placeholder="Current Password" />
-      <input type="email" placeholder="New Email" value={email} onChange={(e) => setEmail(e.target.value)} />
+      <button className="done-btn" onClick={handleSaveProfile}>Save Profile</button>
 
+      <hr />
 
-      <label>Password</label>
-      <input type="password" placeholder="Current Password" value={passwordData.current} onChange={(e) => setPasswordData({ ...passwordData, current: e.target.value })} />
-      <input type="password" placeholder="New Password" value={passwordData.new} onChange={(e) => setPasswordData({ ...passwordData, new: e.target.value })} />
-      <input type="password" placeholder="Confirm Password" value={passwordData.confirm} onChange={(e) => setPasswordData({ ...passwordData, confirm: e.target.value })} />
+      <label>Change Email</label>
+      <input
+        type="email"
+        placeholder="New Email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+      />
+      <button className="done-btn" onClick={handleChangeEmail}>Update Email</button>
 
+      <hr />
 
-      <button className="done-btn" onClick={handleSave}>Done</button>
+      <label>Change Password</label>
+      <input
+        type="password"
+        placeholder="Current Password"
+        value={passwordData.current}
+        onChange={(e) => setPasswordData({ ...passwordData, current: e.target.value })}
+      />
+      <input
+        type="password"
+        placeholder="New Password"
+        value={passwordData.new}
+        onChange={(e) => setPasswordData({ ...passwordData, new: e.target.value })}
+      />
+      <input
+        type="password"
+        placeholder="Confirm Password"
+        value={passwordData.confirm}
+        onChange={(e) => setPasswordData({ ...passwordData, confirm: e.target.value })}
+      />
+      <button className="done-btn" onClick={handleChangePassword}>Update Password</button>
     </div>
   );
 };
