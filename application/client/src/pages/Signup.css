@@ -43,13 +43,30 @@ body, html {
   .code-field {
     width: 100%;
     display: flex;
-    margin-bottom: 15px;
   }
   
   .code-input {
     flex: 3;
     border-radius: 4px 0 0 4px;
   }
+
+	
+	.checkbox-tos {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		width: -moz-available;
+		color: white;
+		padding-left: 15px;
+		padding-right: 15px;
+		margin-bottom: 15px;
+		height: 30px;
+
+	}
+	.tos-checkbox {
+		width: 14px; 
+		margin:15px;
+	}
   
   .send-btn {
     flex: 1;
@@ -58,7 +75,7 @@ body, html {
     cursor: pointer;
     background-color: #3b4252;
     color: white;
-		margin-top: 10px;
+		margin-top: 15px;
 		height: 36px;
   }
   
