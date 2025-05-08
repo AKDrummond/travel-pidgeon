@@ -22,6 +22,7 @@ import CreateItinerary from "./pages/CreateItinerary";
 import ViewItinerary from "./pages/ViewItinerary";
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import CreatePost from './pages/CreatePost';
+import ViewPost from './pages/ViewPost';
 
 
 
@@ -39,6 +40,7 @@ function App() {
           <Route path="/search" element={<SearchPage />} />
           <Route path="/CreateLocation" element={<CreateLocation />} />
           <Route path="/location/:locationid" element={<ViewLocation />} />
+          <Route path="/Post/:Postid" element={<ViewPost />} />
           <Route path="/Itinerary/:Itineraryid" element={<ViewItinerary />} />
           <Route path="/CreateItinerary" element={<CreateItinerary />} />
           <Route path="/about" element={<TeamPage />} />
