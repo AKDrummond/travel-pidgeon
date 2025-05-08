@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS Locations (
     FOREIGN KEY (user_id) REFERENCES Users(user_id)
 );
 
-CREATE TABLE visited_locations (  --relations table for users and locations 
+CREATE TABLE VisitedLocations (  --relations table for users and locations 
     user_id INT NOT NULL,
     location_id INT NOT NULL,
     visited_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
