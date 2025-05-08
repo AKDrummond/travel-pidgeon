@@ -135,6 +135,35 @@ CREATE TABLE IF NOT EXISTS Profiles (
     avatar_url VARCHAR(2083),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (account_id) REFERENCES Accounts(account_id)
+); 
+
+CREATE TABLE Tags (
+    tag_id INT AUTO_INCREMENT PRIMARY KEY,
+    tag_name VARCHAR(100) NOT NULL UNIQUE
+);
+
+CREATE TABLE LocationTags (
+    location_id INT NOT NULL,
+    tag_id INT NOT NULL,
+    PRIMARY KEY (location_id, tag_id),
+    FOREIGN KEY (location_id) REFERENCES Locations(location_id),
+    FOREIGN KEY (tag_id) REFERENCES Tags(tag_id)
+);
+
+CREATE TABLE PostTags (
+    post_id INT NOT NULL,
+    tag_id INT NOT NULL,
+    PRIMARY KEY (post_id, tag_id),
+    FOREIGN KEY (post_id) REFERENCES Posts(post_id),
+    FOREIGN KEY (tag_id) REFERENCES Tags(tag_id)
+);
+
+CREATE TABLE LocationCategories (
+    location_id INT NOT NULL,
+    category_id INT NOT NULL,
+    PRIMARY KEY (location_id, category_id),
+    FOREIGN KEY (location_id) REFERENCES Locations(location_id),
+    FOREIGN KEY (category_id) REFERENCES Categories(category_id)
 );
 
 
