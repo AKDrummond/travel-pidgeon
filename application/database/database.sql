@@ -241,7 +241,7 @@ CREATE TABLE Permissions (
 CREATE INDEX idx_viewed_at ON Location_Views(viewed_at);
 
 -- Index for faster joins on Posts by location
-CREATE INDEX idx_post_location ON Posts(travelspot_id);  -- or location_id if you rename it
+CREATE INDEX idx_post_location ON Posts(travelspot_id);  
 
 -- Index for filtering Locations by created time
 CREATE INDEX idx_location_created_at ON Locations(created_at);
