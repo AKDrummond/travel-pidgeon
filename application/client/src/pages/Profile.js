@@ -62,7 +62,7 @@ const Profile = () => {
 
         <div className="tabs-sort-row">
           <div className="tabs">
-            {['posts', 'itineraries', 'saved'].map(tab => (
+            {['posts', 'itineraries', 'saved', 'locations'].map(tab => (
               <span
                 key={tab}
                 className={activeTab === tab ? 'active-tab' : ''}
@@ -81,10 +81,21 @@ const Profile = () => {
         <div className="profile-grid">
           {content.map((item, i) => (
             <div className="profile-card" key={i}>
-              <p>{item.name}</p>
+              <p>{item.name || item.title}</p>
               <div className="card-hover-icons">
-                <span title="View" onClick={() => navigate(`/location/${item.id || item.name}`)}>👁</span>
-                <span title="Edit" onClick={() => navigate(`/editlocation/${item.id || item.name}`)}>✏️</span>
+                <span
+                  title="View"
+                  onClick={() => {
+                    if (activeTab === 'locations') {
+                      navigate(`/location/${item.location_id}`);
+                    } else if (activeTab === 'itineraries') {
+                      navigate(`/itinerary/${item.itinerary_id}`);
+                    } else if (activeTab === 'posts') {
+                      navigate(`/post/${item.post_id}`);
+                    }
+                  }}
+                >👁</span>
+                <span title="Edit">✏️</span>
                 <span title="Delete" className="danger" onClick={() => alert('Confirm delete')}>🗑</span>
               </div>
             </div>
