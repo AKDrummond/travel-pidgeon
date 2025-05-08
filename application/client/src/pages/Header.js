@@ -91,7 +91,13 @@ const Header = () => {
                 src="/profile-pic.png"
                 alt="Profile"
                 className="profile-pic"
-                onClick={() => navigate('/profile')}
+                onClick={() => {
+                  const token = localStorage.getItem('token');
+                  if (token) {
+                    const payload = JSON.parse(atob(token.split('.')[1]));
+                    navigate(`/Profile/${payload.userId}`);
+                  }
+                }}
               />
             </>
           ) : (
