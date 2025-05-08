@@ -75,9 +75,10 @@ const HomePage = () => {
           <div className="intro-text">
             <h1>Discover Amazing Places</h1>
             <p>
-              TravelPigeon helps you find, share, and explore the best local experiences—
-              from cozy cafes to breathtaking hikes. Scroll through top picks, or dive deep
-              by category to plan your next adventure.
+            With TravelPigeon, discover, bookmark, and recommend the gems 
+            between landmarks, from the coffee shops to the mountains. 
+            Browse best choices or go further into the selection by type 
+            to know where to go next.
             </p>
           </div>
 

@@ -18,7 +18,8 @@ import EditProfile from './pages/EditProfile';
 import Itinerary from "./pages/Itinerary";
 import CreateItinerary from "./pages/CreateItinerary";
 //import EditItinerary from "./pages/EditItinerary";
-//import ViewItinerary from "./pages/ViewItinerary";
+import ViewItinerary from "./pages/ViewItinerary";
+import FabOverlay from './pages/FabOverlay';
 
 
 
@@ -36,6 +37,7 @@ function App() {
           <Route path="/search" element={<SearchPage />} />
           <Route path="/CreateLocation" element={<CreateLocation />} />
           <Route path="/location/:locationid" element={<ViewLocation />} />
+          <Route path="/Itinerary/:Itineraryid" element={<ViewItinerary />} />
           <Route path="/CreateItinerary" element={<CreateItinerary />} />
           <Route path="/about" element={<TeamPage />} />
           <Route path="/home" element={<HomePage />}></Route>
@@ -46,6 +48,7 @@ function App() {
           <Route path="/work" element={<WorkOpportunities />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
+        <FabOverlay />
         <Footer />
       </div>
     </Router>
