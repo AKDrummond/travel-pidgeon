@@ -1,15 +1,14 @@
-import React, { useRef, useState, useEffect } from 'react';
-import axios from 'axios';
-import Header from './Header';
-import Footer from './Footer';
-import './CreateItinerary.css';
+import React, { useRef, useState, useEffect } from "react";
+import axios from "axios";
+import "./CreateItinerary.css";
 
 const CreateItinerary = () => {
   const [coverImage, setCoverImage] = useState(null);
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [steps, setSteps] = useState([{ time: '', location: '', isCustom: false, description: '' }]);
-  const [suggestions, setSuggestions] = useState([]);
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [steps, setSteps] = useState([
+    { time: "", location: "", isCustom: false, description: "" },
+  ]);
   const fileInputRef = useRef();
 
   const handleImageUpload = (e) => {
@@ -22,17 +21,19 @@ const CreateItinerary = () => {
     updated[index][field] = value;
     setSteps(updated);
 
-    if (field === 'location' && !updated[index].isCustom && value.length > 0) {
-      axios.get(`/api/location/search?keyword=${value}`)
-        .then(res => {
-          updated[index].suggestions = res.data.retVal?.slice(0, 5) || [];
-          setSteps([...updated]);
-        });
+    if (field === "location" && !updated[index].isCustom && value.length > 0) {
+      axios.get(`/api/location/search?keyword=${value}`).then((res) => {
+        updated[index].suggestions = res.data.retVal?.slice(0, 5) || [];
+        setSteps([...updated]);
+      });
     }
   };
 
   const addNewStep = () => {
-    setSteps(prev => [...prev, { time: '', location: '', isCustom: false, description: '' }]);
+    setSteps((prev) => [
+      ...prev,
+      { time: "", location: "", isCustom: false, description: "" },
+    ]);
   };
 
   const removeStep = (index) => {
@@ -51,23 +52,26 @@ const CreateItinerary = () => {
 
   const handleSubmit = async () => {
     const formData = new FormData();
-    formData.append('title', title);
-    formData.append('description', description);
-    if (coverImage) formData.append('cover', coverImage);
-    formData.append('steps', JSON.stringify(steps.filter(s => s.location || s.isCustom)));
+    formData.append("title", title);
+    formData.append("description", description);
+    if (coverImage) formData.append("cover", coverImage);
+    formData.append(
+      "steps",
+      JSON.stringify(steps.filter((s) => s.location || s.isCustom))
+    );
 
     try {
-      const token = localStorage.getItem('token');
-      await axios.post('/api/itinerary/create', formData, {
+      const token = localStorage.getItem("token");
+      await axios.post("/api/itinerary/create", formData, {
         headers: {
           Authorization: token,
-          'Content-Type': 'multipart/form-data',
+          "Content-Type": "multipart/form-data",
         },
       });
-      alert('Itinerary created!');
+      alert("Itinerary created!");
     } catch (err) {
       console.error(err);
-      alert('Failed to create itinerary.');
+      alert("Failed to create itinerary.");
     }
   };
 
@@ -80,85 +84,121 @@ const CreateItinerary = () => {
 
   return (
     <>
-      <div className="create-container">
-        <div className="upload-section">
-          <div className="cover-placeholder" onClick={() => fileInputRef.current.click()}>
-            {coverImage ? (
-              <img src={URL.createObjectURL(coverImage)} alt="Cover" />
-            ) : (
-              'Upload a cover image'
-            )}
+      <div className="create-itinerary-page">
+        <div className="top-form-row">
+          <div className="upload-section">
+            <div
+              className="cover-placeholder"
+              onClick={() => fileInputRef.current.click()}
+            >
+              {coverImage ? (
+                <img src={URL.createObjectURL(coverImage)} alt="Cover" />
+              ) : (
+                "Upload a cover image"
+              )}
+            </div>
+            <button onClick={() => fileInputRef.current.click()}>Upload</button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              hidden
+              accept="image/*"
+              onChange={handleImageUpload}
+            />
           </div>
-          <button onClick={() => fileInputRef.current.click()}>Upload</button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            hidden
-            accept="image/*"
-            onChange={handleImageUpload}
-          />
+
+          <div className="title-panel">
+            <h2>Create Itinerary</h2>
+            <input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Title"
+            />
+            <textarea
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              maxLength={255}
+              placeholder="Description (0/255)"
+            />
+          </div>
         </div>
 
-        <div className="form-section">
-          <label>Create Itinerary</label>
-          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title" />
-          <textarea
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            maxLength={255}
-            placeholder="Description (0/255)"
-          />
-
-          <div className="location-list">
-            <h4>Location List</h4>
+        <div className="form-panels">
+          <div className="location-panel">
+            <h2>Location List</h2>
             {steps.map((step, index) => (
-              <div className="step-entry" key={index}>
-                <input
-                  placeholder="Time ex: 6:30"
-                  value={step.time}
-                  onChange={(e) => handleStepChange(index, 'time', e.target.value)}
-                />
-                <input
-                  placeholder={step.isCustom ? 'Custom Name' : 'Location Name'}
-                  value={step.location}
-                  onChange={(e) => handleStepChange(index, 'location', e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !step.isCustom) handleSuggestionClick(index, step.location);
-                  }}
-                />
-                <label>
+              <div className="location-entry" key={index}>
+                <div className="step-row">
                   <input
-                    type="checkbox"
-                    checked={step.isCustom}
-                    onChange={(e) => handleStepChange(index, 'isCustom', e.target.checked)}
+                    type="text"
+                    placeholder="Time ex: 6:30"
+                    value={step.time}
+                    onChange={(e) =>
+                      handleStepChange(index, "time", e.target.value)
+                    }
                   />
-                  Custom
-                </label>
+                  <input
+                    type="text"
+                    placeholder={
+                      step.isCustom ? "Custom Name" : "Location Name"
+                    }
+                    value={step.location}
+                    onChange={(e) =>
+                      handleStepChange(index, "location", e.target.value)
+                    }
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && !step.isCustom)
+                        handleSuggestionClick(index, step.location);
+                    }}
+                  />
+                  <label className="custom-label">
+                    <input
+                      type="checkbox"
+                      checked={step.isCustom}
+                      onChange={(e) =>
+                        handleStepChange(index, "isCustom", e.target.checked)
+                      }
+                    />
+                    Custom
+                  </label>
+                </div>
+
                 {step.isCustom && (
                   <textarea
                     placeholder="Description"
                     maxLength={255}
                     value={step.description}
-                    onChange={(e) => handleStepChange(index, 'description', e.target.value)}
+                    onChange={(e) =>
+                      handleStepChange(index, "description", e.target.value)
+                    }
                   />
                 )}
-                {step.suggestions?.length > 0 && !step.isCustom && (
-                  <ul className="suggestions">
+
+                {!step.isCustom && step.suggestions?.length > 0 && (
+                  <div className="location-search-dropdown">
                     {step.suggestions.map((s, i) => (
-                      <li key={i} onClick={() => handleSuggestionClick(index, s.name)}>
+                      <div
+                        key={i}
+                        onClick={() => handleSuggestionClick(index, s.name)}
+                      >
                         {s.name}
-                      </li>
+                      </div>
                     ))}
-                  </ul>
+                  </div>
                 )}
+
                 {step.location && (
-                  <button type="button" onClick={() => removeStep(index)}>✖</button>
+                  <button type="button" onClick={() => removeStep(index)}>
+                    ✖
+                  </button>
                 )}
               </div>
             ))}
           </div>
+        </div>
 
-          <button className="post-btn" onClick={handleSubmit}>Post</button>
+        <div className="final-post-btn">
+          <button onClick={handleSubmit}>Post</button>
         </div>
       </div>
     </>
