@@ -49,7 +49,7 @@ CREATE TABLE IF NOT EXISTS Posts (
     FOREIGN KEY (location_id) REFERENCES Locations(location_id)
 );
 
-CREATE TABLE SavedPosts (
+CREATE TABLE IF NOT EXISTS SavedPosts (
     user_id INT NOT NULL,
     post_id INT NOT NULL,
     saved_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -68,7 +68,7 @@ CREATE TABLE IF NOT EXISTS Comments (
     FOREIGN KEY (post_id) REFERENCES Posts(post_id)
 );
 
-CREATE TABLE Likes (
+CREATE TABLE IF NOT EXISTS Likes (
     user_id INT NOT NULL,
     post_id INT NOT NULL,
     liked_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -136,7 +136,7 @@ CREATE TABLE IF NOT EXISTS Notifications (
   FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE
 );
 
-CREATE TABLE NotificationSettings (
+CREATE TABLE IF NOT EXISTS NotificationSettings (
     user_id INT PRIMARY KEY,
     notify_likes BOOLEAN DEFAULT TRUE,
     notify_comments BOOLEAN DEFAULT TRUE,
@@ -169,12 +169,12 @@ CREATE TABLE IF NOT EXISTS Profiles (
     FOREIGN KEY (account_id) REFERENCES Accounts(account_id)
 ); 
 
-CREATE TABLE Tags (
+CREATE TABLE IF NOT EXISTS Tags (
     tag_id INT AUTO_INCREMENT PRIMARY KEY,
     tag_name VARCHAR(100) NOT NULL UNIQUE
 );
 
-CREATE TABLE LocationTags (
+CREATE TABLE IF NOT EXISTS LocationTags (
     location_id INT NOT NULL,
     tag_id INT NOT NULL,
     PRIMARY KEY (location_id, tag_id),
@@ -182,7 +182,7 @@ CREATE TABLE LocationTags (
     FOREIGN KEY (tag_id) REFERENCES Tags(tag_id)
 );
 
-CREATE TABLE PostTags (
+CREATE TABLE IF NOT EXISTS PostTags (
     post_id INT NOT NULL,
     tag_id INT NOT NULL,
     PRIMARY KEY (post_id, tag_id),
@@ -190,7 +190,7 @@ CREATE TABLE PostTags (
     FOREIGN KEY (tag_id) REFERENCES Tags(tag_id)
 );
 
-CREATE TABLE LocationCategories (
+CREATE TABLE IF NOT EXISTS LocationCategories (
     location_id INT NOT NULL,
     category_id INT NOT NULL,
     PRIMARY KEY (location_id, category_id),
