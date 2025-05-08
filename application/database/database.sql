@@ -205,13 +205,18 @@ ADD COLUMN itinerary_id INT,
 ADD CONSTRAINT fk_comments_itinerary FOREIGN KEY (itinerary_id) REFERENCES Itineraries(itinerary_id) ON DELETE CASCADE;
 
 -- Creates a junction table to establish Many-to-Many between Itineraries and Locations
-CREATE TABLE Itinerary_Locations (
-    itinerary_id INT,
-    location_id INT,
+DROP TABLE IF EXISTS Itinerary_Locations;
+CREATE TABLE IF NOT EXISTS Itinerary_Locations (
+    itinerary_id INT NOT NULL,
+    location_id INT NOT NULL,
+    visit_time DATETIME,                         -- When the user plans to visit this location
+    custom_description TEXT,                     -- Custom note written by the user
+    custom_image_url VARCHAR(2083),              -- Optional: override default location image
     PRIMARY KEY (itinerary_id, location_id),
     FOREIGN KEY (itinerary_id) REFERENCES Itineraries(itinerary_id) ON DELETE CASCADE,
     FOREIGN KEY (location_id) REFERENCES Locations(location_id) ON DELETE CASCADE
 );
+
 
 -- Roles Table
 CREATE TABLE Roles (
