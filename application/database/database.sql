@@ -104,7 +104,8 @@ CREATE TABLE IF NOT EXISTS Itineraries (
     itinerary_title VARCHAR(255) NOT NULL,
     itinerary_content TEXT,
     itinerary_media VARCHAR(2083), -- AWS S3 URL for images/videos
-    destination_list TEXT,       -- comma-separated list of destinations
+    destination_list TEXT,        -- comma-separated list of location IDs
+    itinerary_description TEXT,      
     planned_time DATETIME,
     shared_users TEXT,           -- comma-separated list of user IDs
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
