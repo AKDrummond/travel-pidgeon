@@ -3,14 +3,19 @@ import express from 'express';
 const router = express.Router();
 import {upload, uploadMedia} from '../config/mediaHandling.js';
 import { addItinerary, getItinerary } from '../config/mysqlconnectoin.js';
+import {jwtDecoder, privateKey} from './authentication.js';
+// import moduleName from 'JSON';
 
 
 //Create Itinerary
 // POST /api/itinerary/create
 //body: userid, title, content, destList, plannedTime, sharedUsers
 router.post('/create', upload.single("file"), async (req, res) => {
-    const {userid, title, content, destList, plannedTime, sharedUsers} = req.body;
+    console.log(req.originalUrl, '\n', req.body);
+    const {title, description, steps, sharedUsers} = req.body;
+    const plannedSteps = JSON.stringify(steps);
     const token = await jwtDecoder(req.headers.authorization)
+    console.log(token);
     if(!token){
       return res.sendStatus(401, "No Authentication");
     }else if(token == -1){
@@ -35,7 +40,7 @@ router.post('/create', upload.single("file"), async (req, res) => {
     }
     let success = '';
     try {
-        success = await addItinerary(userid, title, content, destList, plannedTime, sharedUsers);
+        success = await addItinerary(token.userId, title, url, description, plannedSteps,sharedUsers);
         if(!success){
             console.log("Error Creating Itinerary");
             return res.sendStatus(500);

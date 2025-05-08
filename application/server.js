@@ -22,7 +22,7 @@ import suggestRouter from './server/routes/suggestSearch.js';
 
 // const passRecRouter = require('./server/routes/password-recov');
 app.use('/api/user', userRouter);
-app.use('/api/itenerary', iteneraryRouter);
+app.use('/api/itinerary', iteneraryRouter);
 app.use('/api/location', locationRouter);
 app.use('/api/post', postRouter);
 app.use('/api/media', mediaHandling);

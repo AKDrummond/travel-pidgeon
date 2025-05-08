@@ -214,12 +214,12 @@ export async function addLocation(name, desc, tags, location, media, userId) {
   return locationInfo;
 }
 
-export async function addItinerary(userid, title, content, destList, plannedTime, sharedUsers) {
+export async function addItinerary(userid, title, media, content, plannedSteps, sharedUsers) {
   const [itineraryInfo] = await pool.query(`
-    INSERT INTO Itineraries (user_id, itinerary_title, itinerary_content, itinerary_media
-      destination_list, planned_time, shared_users)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
-    `, [userid, title, content, media, destList, plannedTime, sharedUsers]);
+    INSERT INTO Itineraries (user_id, itinerary_title, itinerary_content, itinerary_media,
+      plan, shared_users)
+    VALUES (?, ?, ?, ?, ?, ?)
+    `, [userid, title, content, media, plannedSteps, sharedUsers]);
   return itineraryInfo;
 }
 
