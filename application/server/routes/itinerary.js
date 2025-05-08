@@ -2,6 +2,7 @@
 import express from 'express';
 const router = express.Router();
 import {upload, uploadMedia} from '../config/mediaHandling.js';
+import { addItinerary, getItinerary } from '../config/mysqlconnectoin.js';
 
 
 //Create Itinerary
@@ -34,7 +35,7 @@ router.post('/create', upload.single("file"), async (req, res) => {
     }
     let success = '';
     try {
-        success = 'ture';//await ;
+        success = await addItinerary(userid, title, content, destList, plannedTime, sharedUsers);
         if(!success){
             console.log("Error Creating Itinerary");
             return res.sendStatus(500);
@@ -51,7 +52,7 @@ router.post('/create', upload.single("file"), async (req, res) => {
 //Returns itenerary_id, user_id, itinerary_title, itinerary_content, itinerary_media
 //  destination_list, planned_time, shared_users
 router.get('/:itineraryid', async (req, res) => {
-  let retVal = 'trur'; //await ;
+  let retVal = await getItinerary(req.params.itineraryid);
   [retVal] = retVal;
   console.log(retVal);
   if(!retVal){
