@@ -1,75 +1,68 @@
-import React, { useState } from 'react';
-import axios from 'axios';
+import React, { useState } from "react";
 import './CreatePost.css';
+import axios from 'axios';
 import Header from './Header';
+import Footer from './Footer';
 
 const CreatePost = () => {
-  const [media, setMedia] = useState('');
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
-  const [tags, setTags] = useState('');
-  const [location, setLocation] = useState('');
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [media, setMedia] = useState([]);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleMediaUpload = (e) => {
+    setMedia([...e.target.files]);
+  };
+
+  const handleSubmit = async () => {
+    if (!description.trim()) return alert("Description is required");
+
+    const formData = new FormData();
+    formData.append("content", `${title ? title + ": " : ""}${description}`);
+    formData.append("travelspotId", ""); // optional field if relevant
+    media.forEach((file) => formData.append("files", file));
 
     try {
-      const token = localStorage.getItem('token');
-      const response = await axios.post(
-        '/api/posts/create',
-        { name, description, tags, location, media },
-        { headers: { Authorization: token } }
-      );
-      if (response.status === 200) {
-        alert('Post created!');
-      }
+      const token = localStorage.getItem("token");
+      await axios.post("/api/post/create", formData, {
+        headers: {
+          Authorization: token,
+          "Content-Type": "multipart/form-data",
+        },
+      });
+      alert("Post created!");
+      setTitle("");
+      setDescription("");
+      setMedia([]);
     } catch (err) {
       console.error(err);
-      alert('Failed to create post.');
+      alert("Failed to create post.");
     }
   };
 
   return (
-    <div className="create-post-container">
-      <header className="header">
-        <div className="logo">Logo</div>
-        <h2>Create Post</h2>
-        <div className="profile">Profile</div>
-      </header>
+    <>
+      <div className="create-post-container">
+        <div className="post-box">
+          <h2>Create Post</h2>
+          <input
+            type="text"
+            placeholder="Title (optional)"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
+          <textarea
+            placeholder="Description"
+            value={description}
+            maxLength={255}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+          <div className="char-count">{description.length}/255</div>
 
-      <form className="post-form" onSubmit={handleSubmit}>
-        <input
-          type="text"
-          placeholder="Media URL"
-          value={media}
-          onChange={(e) => setMedia(e.target.value)}
-        />
-        <input
-          type="text"
-          placeholder="Name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-        <textarea
-          placeholder="Description"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-        />
-        <input
-          type="text"
-          placeholder="Tags (comma-separated)"
-          value={tags}
-          onChange={(e) => setTags(e.target.value)}
-        />
-        <input
-          type="text"
-          placeholder="Location"
-          value={location}
-          onChange={(e) => setLocation(e.target.value)}
-        />
-        <button type="submit">Post</button>
-      </form>
-    </div>
+          <input type="file" multiple onChange={handleMediaUpload} />
+          <button onClick={handleSubmit}>Post</button>
+        </div>
+      </div>
+    </>
   );
 };
 

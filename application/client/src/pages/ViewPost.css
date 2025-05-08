@@ -1,0 +1,108 @@
+.view-post-container {
+    padding: 40px 20px 100px;
+    background-color: #dcdcdc;
+    font-family: Arial, sans-serif;
+  }
+  
+  .post-content {
+    background-color: #999;
+    padding: 20px;
+    border-radius: 10px;
+    color: white;
+    margin-bottom: 20px;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  
+  .post-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 10px;
+  }
+  
+  .profile-circle {
+    background-color: #b3d8f0;
+    border: 2px solid #444;
+    border-radius: 50%;
+    width: 45px;
+    height: 45px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+  }
+  
+  .profile-circle.small {
+    width: 35px;
+    height: 35px;
+    font-size: 12px;
+  }
+  
+  .meta {
+    font-size: 14px;
+    color: #ddd;
+  }
+  
+  .description {
+    margin-top: 10px;
+    line-height: 1.6;
+  }
+  
+  .comments-section {
+    background-color: #888;
+    padding: 20px;
+    border-radius: 10px;
+    color: white;
+    max-width: 800px;
+    margin: auto;
+  }
+  
+  .comment-input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  
+  .comment-input-row input {
+    flex: 1;
+    padding: 8px;
+    border: none;
+    border-radius: 4px;
+  }
+  
+  .comment-input-row button {
+    padding: 8px 12px;
+    background-color: #555;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  
+  .comment {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 10px;
+  }
+  
+  .comment-meta {
+    font-weight: bold;
+    font-size: 14px;
+  }
+  
+  .view-more-btn {
+    margin-top: 15px;
+    padding: 6px 12px;
+    background-color: #666;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  

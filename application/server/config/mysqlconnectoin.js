@@ -231,3 +231,22 @@ export async function getItinerary(itineraryId) {
     `, [itineraryId]);
   return itineraryInfo;
 }
+
+export async function createComment(userId, postId, content) {
+  const query = `INSERT INTO Comments (user_id, post_id, comment_content) VALUES (?, ?, ?)`;
+  const [result] = await connection.execute(query, [userId, postId, content]);
+  return result.affectedRows === 1;
+}
+
+export async function getCommentsByPost(postId, limit, offset) {
+  const query = `
+    SELECT c.comment_id, c.comment_content, c.created_at, u.username, u.profile_picture_url
+    FROM Comments c
+    JOIN Users u ON c.user_id = u.user_id
+    WHERE c.post_id = ?
+    ORDER BY c.created_at DESC
+    LIMIT ? OFFSET ?
+  `;
+  const [rows] = await connection.execute(query, [postId, limit, offset]);
+  return rows;
+}

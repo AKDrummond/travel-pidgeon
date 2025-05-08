@@ -21,6 +21,7 @@ import CreateItinerary from "./pages/CreateItinerary";
 //import EditItinerary from "./pages/EditItinerary";
 import ViewItinerary from "./pages/ViewItinerary";
 import PrivacyPolicy from './pages/PrivacyPolicy';
+import CreatePost from './pages/CreatePost';
 
 
 
@@ -48,6 +49,7 @@ function App() {
           <Route path="/terms" element={<TermsOfService />}></Route>
           <Route path="/privacy" element={<PrivacyPolicy />}></Route>
           <Route path="/work" element={<WorkOpportunities />} />
+          <Route path="/CreatePost" element={<CreatePost />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
         <FabOverlay />

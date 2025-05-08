@@ -1,0 +1,84 @@
+import React, { useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
+import './ViewPost.css';
+import Header from './Header';
+import Footer from './Footer';
+import axios from 'axios';
+
+const ViewPost = () => {
+  const { postid } = useParams();
+  const [post, setPost] = useState(null);
+  const [commentText, setCommentText] = useState('');
+  const [comments, setComments] = useState([]);
+  const [visibleCount, setVisibleCount] = useState(5);
+
+  useEffect(() => {
+    const fetchPost = async () => {
+      try {
+        const res = await axios.get(`/api/post/${postid}`);
+        setPost(res.data.retVal);
+      } catch {
+        alert('Failed to fetch post.');
+      }
+    };
+    fetchPost();
+  }, [postid]);
+
+  const handleCommentPost = () => {
+    if (commentText.trim()) {
+      setComments(prev => [{ text: commentText, user: "You", date: "Just now" }, ...prev]);
+      setCommentText('');
+    }
+  };
+
+  return (
+    <>
+      <Header />
+      <div className="view-post-container">
+        {post && (
+          <div className="post-content">
+            <div className="post-header">
+              <div className="profile-circle">PP</div>
+              <div>
+                <h2>{post.title || 'Title'}</h2>
+                <p className="meta">Created by {post.username}, {post.created_at}</p>
+              </div>
+            </div>
+            <p className="description">{post.content}</p>
+          </div>
+        )}
+
+        <div className="comments-section">
+          <h3>Comments</h3>
+          <div className="comment-input-row">
+            <div className="profile-circle small">PP</div>
+            <input
+              type="text"
+              placeholder="Comment"
+              value={commentText}
+              onChange={(e) => setCommentText(e.target.value)}
+            />
+            <button onClick={handleCommentPost}>Post</button>
+          </div>
+
+          {comments.slice(0, visibleCount).map((c, i) => (
+            <div className="comment" key={i}>
+              <div className="profile-circle small">PP</div>
+              <div>
+                <p className="comment-meta">{c.user}, {c.date}</p>
+                <p>{c.text}</p>
+              </div>
+            </div>
+          ))}
+
+          {comments.length > visibleCount && (
+            <button className="view-more-btn" onClick={() => setVisibleCount(v => v + 5)}>View More</button>
+          )}
+        </div>
+      </div>
+      <Footer />
+    </>
+  );
+};
+
+export default ViewPost;
