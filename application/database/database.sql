@@ -275,7 +275,7 @@ CREATE TABLE Permissions (
 CREATE INDEX idx_viewed_at ON Location_Views(viewed_at);
 
 -- Index for faster joins on Posts by location
--- CREATE INDEX idx_-- post_location ON Posts(travelspot_id);  
+CREATE INDEX idx_post_location ON Posts(location_id); 
 
 -- Index for filtering Locations by created time
 CREATE INDEX idx_location_created_at ON Locations(created_at);
@@ -429,31 +429,35 @@ BEGIN
 END $$
 
 -- Search Functionality
-
+DELIMITER $$
 
 DROP PROCEDURE IF EXISTS Search $$
--- CREATE PROCEDURE Search(
---     IN p_keyword VARCHAR(255)
--- )
--- BEGIN
---     -- Searches both Locations (by name) and Posts (by content)
---     SELECT * FROM Locations WHERE name LIKE CONCAT('%', p_keyword, '%')
---     UNION
---     SELECT * FROM Posts WHERE post_content LIKE CONCAT('%', p_keyword, '%');
--- END $$
+CREATE PROCEDURE Search (
+    IN p_keyword VARCHAR(255)
+)
+BEGIN
+    -- Searches both Locations (by name) and Posts (by content)
+    SELECT * FROM Locations WHERE name LIKE CONCAT('%', p_keyword, '%')
+    UNION
+    SELECT * FROM Posts WHERE post_content LIKE CONCAT('%', p_keyword, '%');
+END $$
+
 
 -- Comments
 
--- DROP PROCEDURE IF EXISTS AddComment $$
--- CREATE PROCEDURE AddComment(
---     IN p_user_id INT,
---     IN p_post_id INT,
---     IN p_comment_content TEXT
--- )
--- BEGIN
---     INSERT INTO Comments(user_id, post_id, comment_content)
---     VALUES (p_user_id, p_post_id, p_comment_content);
--- END $$
+DELIMITER $$
+
+DROP PROCEDURE IF EXISTS AddComment $$
+CREATE PROCEDURE AddComment (
+    IN p_user_id INT,
+    IN p_post_id INT,
+    IN p_comment_content TEXT
+)
+BEGIN
+    INSERT INTO Comments(user_id, post_id, comment_content)
+    VALUES (p_user_id, p_post_id, p_comment_content);
+END $$
+
 
 DROP PROCEDURE IF EXISTS ViewComments $$
 CREATE PROCEDURE ViewComments(
