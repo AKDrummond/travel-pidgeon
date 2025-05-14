@@ -33,14 +33,14 @@ CREATE TABLE IF NOT EXISTS Locations (
     FULLTEXT (name, description, tags)
 );
 
--- CREATE TABLE VisitedLocations (  -- relations table for users and locations 
---     user_id INT NOT NULL,
---     location_id INT NOT NULL,
---     visited_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
---     PRIMARY KEY (user_id, location_id),
---     FOREIGN KEY (user_id) REFERENCES users(user_id),
---     FOREIGN KEY (location_id) REFERENCES locations(location_id)
--- );
+ CREATE TABLE IF NOT EXISTS VisitedLocations (  -- relations table for users and locations 
+     user_id INT NOT NULL,
+     location_id INT NOT NULL,
+     visited_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+     PRIMARY KEY (user_id, location_id),
+     FOREIGN KEY (user_id) REFERENCES Users(user_id),
+     FOREIGN KEY (location_id) REFERENCES Locations(location_id)
+ );
 
 
 CREATE TABLE IF NOT EXISTS Location_Views (
@@ -114,38 +114,41 @@ CREATE TABLE IF NOT EXISTS Itineraries (
     FOREIGN KEY (user_id) REFERENCES Users(user_id)
 );
 
--- CREATE TABLE IF NOT EXISTS messages (
---     message_id INT AUTO_INCREMENT PRIMARY KEY,
---     sender_user_id INT NOT NULL,
---     receiver_user_id INT NOT NULL,
---     message_content TEXT NOT NULL,
---     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
---     CONSTRAINT fk_sender FOREIGN KEY (sender_user_id) REFERENCES users(user_id) ON DELETE CASCADE ON UPDATE CASCADE,
---     CONSTRAINT fk_receiver FOREIGN KEY (receiver_user_id) REFERENCES users(user_id) ON DELETE CASCADE ON UPDATE CASCADE
--- );
+ CREATE TABLE IF NOT EXISTS Messages (
+     message_id INT AUTO_INCREMENT PRIMARY KEY,
+     sender_user_id INT NOT NULL,
+     receiver_user_id INT NOT NULL,
+     message_content TEXT NOT NULL,
+     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+     CONSTRAINT fk_sender FOREIGN KEY (sender_user_id) REFERENCES Users(user_id) ON DELETE CASCADE ON UPDATE CASCADE,
+     CONSTRAINT fk_receiver FOREIGN KEY (receiver_user_id) REFERENCES Users(user_id) ON DELETE CASCADE ON UPDATE CASCADE
+ );
 
--- CREATE TAB-- LE IF NOT EXISTS Notifications (
---   notification_id INT AUTO_INCREMENT PRIMARY KEY,
---   user_id INT NOT NULL,                    -- recipient of the notification
---   message TEXT,
---   is_read BOOLEAN DEFAULT FALSE,
---   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
---   type ENUM('like', 'comment', 'follow') NOT NULL,
---   source_user_id INT,                      -- who triggered the notification
---   post_id INT DEFAULT NULL,                -- nullable; only for likes/comments
+CREATE TABLE IF NOT EXISTS Notifications (
+    notification_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,                     -- recipient of the notification
+    message TEXT,
+    is_read BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    type ENUM('like', 'comment', 'follow') NOT NULL,
+    source_user_id INT,                       -- who triggered the notification
+    post_id INT DEFAULT NULL,                 -- nullable; only for likes/comments
 
---   FOREIGN KEY (source_user_id) REFERENCES Users(user_id) ON DELETE CASCADE,
---   FOREIGN KEY (post_id) REFERENCES Posts(post_id) ON DELETE CASCADE,
---   FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE
--- );
+    FOREIGN KEY (source_user_id) REFERENCES Users(user_id) ON DELETE CASCADE,
+    FOREIGN KEY (post_id) REFERENCES Posts(post_id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE
+);
 
--- CREATE TABLE IF NOT EXISTS NotificationSettings (
---     user_id INT PRIMARY KEY,
---     notify_likes BOOLEAN DEFAULT TRUE,
---     notify_comments BOOLEAN DEFAULT TRUE,
---     notify_follows BOOLEAN DEFAULT TRUE,
---     FOREIGN KEY (user_id) REFERENCES Users(user_id)
--- );
+
+CREATE TABLE IF NOT EXISTS NotificationSettings (
+    setting_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    setting_type ENUM('like', 'comment', 'follow') NOT NULL,
+    is_enabled BOOLEAN DEFAULT TRUE,
+    UNIQUE (user_id, setting_type),
+    FOREIGN KEY (user_id) REFERENCES Users(user_id)
+);
+
 
 CREATE TABLE IF NOT EXISTS Bookmarks (
     user_id INT NOT NULL,
@@ -193,13 +196,21 @@ CREATE TABLE IF NOT EXISTS PostTags (
     FOREIGN KEY (tag_id) REFERENCES Tags(tag_id)
 );
 
--- CREATE TABLE IF NOT EXISTS LocationCategories (
---     location_id INT NOT NULL,
---     category_id INT NOT NULL,
---     PRIMARY KEY (location_id, category_id),
---     FOREIGN KEY (location_id) REFERENCES Locations(location_id),
---     FOREIGN KEY (category_id) REFERENCES Categories(category_id)
--- );
+CREATE TABLE IF NOT EXISTS Categories (
+    category_id INT AUTO_INCREMENT PRIMARY KEY,
+    category_name VARCHAR(100) NOT NULL UNIQUE
+);
+
+
+CREATE TABLE IF NOT EXISTS LocationCategories (
+    location_id INT NOT NULL,
+    category_id INT NOT NULL,
+    PRIMARY KEY (location_id, category_id),
+    FOREIGN KEY (location_id) REFERENCES Locations(location_id) ON DELETE CASCADE,
+    FOREIGN KEY (category_id) REFERENCES Categories(category_id) ON DELETE CASCADE
+);
+
+
 
 -- Modify Comments table to include a foreign key for Itineraries (One-to-Many)
 ALTER TABLE Comments
