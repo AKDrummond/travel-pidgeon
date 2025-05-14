@@ -1,4 +1,4 @@
-CREATE DATABASE TravelPidgeon;
+CREATE DATABASE IF NOT EXISTS TravelPidgeon;
 USE TravelPidgeon;
 
 -- ===============================
@@ -71,6 +71,19 @@ CREATE TABLE IF NOT EXISTS SavedPosts (
     FOREIGN KEY (post_id) REFERENCES Posts(post_id)
 );
 
+CREATE TABLE IF NOT EXISTS Itineraries (
+    itinerary_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    itinerary_title VARCHAR(255) NOT NULL,
+    itinerary_content TEXT,
+    itinerary_media VARCHAR(2083), -- AWS S3 URL for images/videos
+    itinerary_description TEXT,      
+    plan VARCHAR(2083), 
+    shared_users TEXT,           -- comma-separated list of user IDs
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES Users(user_id)
+);
+
 CREATE TABLE IF NOT EXISTS Comments (
     comment_id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
@@ -83,11 +96,6 @@ CREATE TABLE IF NOT EXISTS Comments (
     FOREIGN KEY (post_id) REFERENCES Posts(post_id),
     FOREIGN KEY (itinerary_id) REFERENCES Itineraries(itinerary_id) ON DELETE CASCADE
 );
-
--- Modify Comments table to include a foreign key for Itineraries (One-to-Many)
-ALTER TABLE Comments
-ADD COLUMN itinerary_id INT,
-ADD CONSTRAINT fk_comments_itinerary FOREIGN KEY (itinerary_id) REFERENCES Itineraries(itinerary_id) ON DELETE CASCADE;
 
 CREATE TABLE IF NOT EXISTS Likes (
     user_id INT NOT NULL,
@@ -109,18 +117,7 @@ CREATE TABLE IF NOT EXISTS Reviews (
     FOREIGN KEY (location_id) REFERENCES Locations(location_id)
 );
 
-CREATE TABLE IF NOT EXISTS Itineraries (
-    itinerary_id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id INT NOT NULL,
-    itinerary_title VARCHAR(255) NOT NULL,
-    itinerary_content TEXT,
-    itinerary_media VARCHAR(2083), -- AWS S3 URL for images/videos
-    itinerary_description TEXT,      
-    plan VARCHAR(2083), 
-    shared_users TEXT,           -- comma-separated list of user IDs
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES Users(user_id)
-);
+
 
  CREATE TABLE IF NOT EXISTS Messages (
      message_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -218,10 +215,6 @@ CREATE TABLE IF NOT EXISTS LocationCategories (
     FOREIGN KEY (category_id) REFERENCES Categories(category_id) ON DELETE CASCADE
 );
 
-
-
-
-
 -- Creates a junction table to establish Many-to-Many between Itineraries and Locations
 DROP TABLE IF EXISTS Itinerary_Locations;
 CREATE TABLE IF NOT EXISTS Itinerary_Locations (
@@ -234,7 +227,6 @@ CREATE TABLE IF NOT EXISTS Itinerary_Locations (
     FOREIGN KEY (itinerary_id) REFERENCES Itineraries(itinerary_id) ON DELETE CASCADE,
     FOREIGN KEY (location_id) REFERENCES Locations(location_id) ON DELETE CASCADE
 );
-
 
 -- Roles Table
 CREATE TABLE Roles (
@@ -444,8 +436,6 @@ END $$
 
 
 -- Comments
-
-DELIMITER $$
 
 DROP PROCEDURE IF EXISTS AddComment $$
 CREATE PROCEDURE AddComment (
