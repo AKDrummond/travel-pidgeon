@@ -1,5 +1,10 @@
-CREATE DATABASE IF NOT EXISTS TravelPidgeon;
+-- CREATE DATABASE IF NOT EXISTS TravelPidgeon;
+-- USE TravelPidgeon;
+
+DROP DATABASE IF EXISTS TravelPidgeon;
+CREATE DATABASE TravelPidgeon;
 USE TravelPidgeon;
+
 
 -- ===============================
 -- Table Definitions
@@ -304,14 +309,6 @@ JOIN Location_Views v ON l.location_id = v.location_id
 GROUP BY l.location_id
 ORDER BY view_count DESC
 LIMIT 10;
-
--- Only users can see thier saved posts 
--- Provide value as an array on back end
-SELECT P.*
-FROM SavedPosts SP
-JOIN Posts P ON SP.post_id = P.post_id
-WHERE SP.user_id = ?;
-
 
 -- ===============================
 -- Stored Procedures
