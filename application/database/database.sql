@@ -1,8 +1,4 @@
--- CREATE DATABASE IF NOT EXISTS TravelPidgeon;
--- USE TravelPidgeon;
-
-DROP DATABASE IF EXISTS TravelPidgeon;
-CREATE DATABASE TravelPidgeon;
+CREATE DATABASE IF NOT EXISTS TravelPidgeon;
 USE TravelPidgeon;
 
 
