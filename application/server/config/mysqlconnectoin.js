@@ -250,3 +250,32 @@ export async function getCommentsByPost(postId, limit, offset) {
   const [rows] = await connection.execute(query, [postId, limit, offset]);
   return rows;
 }
+
+export async function getSavedPostsByUser(userId) {
+  const [posts] = await pool.query(`
+    SELECT P.*
+    FROM SavedPosts SP
+    JOIN Posts P ON SP.post_id = P.post_id
+    WHERE SP.user_id = ?
+  `, [userId]);
+  
+  return posts;
+}
+
+export async function savePostForUser(userId, postId) {
+  const [result] = await pool.query(`
+    INSERT IGNORE INTO SavedPosts (user_id, post_id)
+    VALUES (?, ?)
+  `, [userId, postId]);
+
+  return result.affectedRows === 1;
+}
+
+export async function unsavePost(userId, postId) {
+  const [result] = await pool.query(`
+    DELETE FROM SavedPosts
+    WHERE user_id = ? AND post_id = ?
+  `, [userId, postId]);
+  
+  return result;
+}

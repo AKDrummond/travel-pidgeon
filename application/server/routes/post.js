@@ -1,6 +1,8 @@
 import express from 'express';
 import { jwtDecoder } from './authentication.js';
 import {createPost, deletePost, getPost, searchPost, updatePost} from '../config/mysqlconnectoin.js';
+import {createPost, deletePost, getPost, searchPost, updatePost, getSavedPostsByUser, savePostForUser} from '../config/mysqlconnectoin.js';
+
 import {upload, uploadMedia} from '../config/mediaHandling.js';
 // import post from './itinerary.js';
 // const express = require('express');
@@ -79,6 +81,58 @@ router.get('/search', async (req, res) => {
   //return result with info
 });
 
+// POST /api/post/save/:postid
+// Saves a post for user
+router.post('/save/:postid', async (req, res) => {
+  const token = await jwtDecoder(req.headers.authorization);
+
+  if (!token) {
+    return res.sendStatus(401); // Unauthorized
+  } else if (token === -1) {
+    return res.sendStatus(403); // Forbidden
+  }
+
+  const postId = parseInt(req.params.postid);
+
+  if (isNaN(postId)) {
+    return res.status(400).json({ error: 'Invalid post ID' });
+  }
+
+  try {
+    const success = await savePostForUser(token.userId, postId);
+    if (success) {
+      return res.status(201).json({ message: 'Post saved' });
+    } else {
+      return res.status(200).json({ message: 'Post already saved' });
+    }
+  } catch (error) {
+    console.error('Error saving post:', error);
+    return res.sendStatus(500);
+  }
+});
+
+
+// GET /api/post/saved
+// Authenticated route to get posts saved by the current user
+router.get('/saved', async (req, res) => {
+  const token = await jwtDecoder(req.headers.authorization);
+
+  if (!token) {
+    return res.sendStatus(401); // Unauthorized
+  } else if (token === -1) {
+    return res.sendStatus(403); // Forbidden
+  }
+
+  try {
+    const posts = await getSavedPostsByUser(token.userId);
+    return res.status(200).json({ posts });
+  } catch (error) {
+    console.error('Error fetching saved posts:', error);
+    return res.sendStatus(500); // Server error
+  }
+});
+
+
 //View Post
 //GET /api/post/:postid
 //Returns post information
@@ -91,7 +145,9 @@ router.get('/:postid', async (req, res) => {
   }
   console.log(retVal);
   return res.status(200).json({retVal});
-})
+});
+
+
 
 //PUT Post
 //PUT /api/post/:postid
