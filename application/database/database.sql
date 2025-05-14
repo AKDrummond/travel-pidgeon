@@ -75,11 +75,19 @@ CREATE TABLE IF NOT EXISTS Comments (
     comment_id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
     post_id INT NOT NULL,
+    itinerary_id INT,  -- Added here directly
     comment_content TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
     FOREIGN KEY (user_id) REFERENCES Users(user_id),
-    FOREIGN KEY (post_id) REFERENCES Posts(post_id)
+    FOREIGN KEY (post_id) REFERENCES Posts(post_id),
+    FOREIGN KEY (itinerary_id) REFERENCES Itineraries(itinerary_id) ON DELETE CASCADE
 );
+
+-- Modify Comments table to include a foreign key for Itineraries (One-to-Many)
+ALTER TABLE Comments
+ADD COLUMN itinerary_id INT,
+ADD CONSTRAINT fk_comments_itinerary FOREIGN KEY (itinerary_id) REFERENCES Itineraries(itinerary_id) ON DELETE CASCADE;
 
 CREATE TABLE IF NOT EXISTS Likes (
     user_id INT NOT NULL,
@@ -212,10 +220,7 @@ CREATE TABLE IF NOT EXISTS LocationCategories (
 
 
 
--- Modify Comments table to include a foreign key for Itineraries (One-to-Many)
-ALTER TABLE Comments
-ADD COLUMN itinerary_id INT,
-ADD CONSTRAINT fk_comments_itinerary FOREIGN KEY (itinerary_id) REFERENCES Itineraries(itinerary_id) ON DELETE CASCADE;
+
 
 -- Creates a junction table to establish Many-to-Many between Itineraries and Locations
 DROP TABLE IF EXISTS Itinerary_Locations;
@@ -308,11 +313,13 @@ GROUP BY l.location_id
 ORDER BY view_count DESC
 LIMIT 10;
 
--- only user can view saved posts
--- SELECT P.*
--- FROM Posts P
--- JOIN SavedPosts SP ON P.post_id = SP.post_id
--- WHERE SP.user_id = CURRENT_USER_ID;
+-- Only users can see thier saved posts 
+-- Provide value as an array on back end
+SELECT P.*
+FROM SavedPosts SP
+JOIN Posts P ON SP.post_id = P.post_id
+WHERE SP.user_id = ?;
+
 
 -- ===============================
 -- Stored Procedures
