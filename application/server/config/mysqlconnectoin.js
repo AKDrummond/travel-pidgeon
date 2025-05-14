@@ -271,11 +271,11 @@ export async function savePostForUser(userId, postId) {
   return result.affectedRows === 1;
 }
 
-export async function unsavePost(userId, postId) {
+export async function unsavePostForUser(userId, postId) {
   const [result] = await pool.query(`
     DELETE FROM SavedPosts
     WHERE user_id = ? AND post_id = ?
   `, [userId, postId]);
-  
-  return result;
+
+  return result.affectedRows === 1;
 }

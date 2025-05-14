@@ -1,7 +1,6 @@
 import express from 'express';
 import { jwtDecoder } from './authentication.js';
-import {createPost, deletePost, getPost, searchPost, updatePost} from '../config/mysqlconnectoin.js';
-import {createPost, deletePost, getPost, searchPost, updatePost, getSavedPostsByUser, savePostForUser} from '../config/mysqlconnectoin.js';
+import {createPost, deletePost, getPost, searchPost, updatePost, getSavedPostsByUser, savePostForUser, unsavePostForUser} from '../config/mysqlconnectoin.js';
 
 import {upload, uploadMedia} from '../config/mediaHandling.js';
 // import post from './itinerary.js';
@@ -107,6 +106,36 @@ router.post('/save/:postid', async (req, res) => {
     }
   } catch (error) {
     console.error('Error saving post:', error);
+    return res.sendStatus(500);
+  }
+});
+
+// DELETE /api/post/save/:postid
+// Removes a saved post for user
+router.delete('/save/:postid', async (req, res) => {
+  const token = await jwtDecoder(req.headers.authorization);
+
+  if (!token) {
+    return res.sendStatus(401); // Unauthorized
+  } else if (token === -1) {
+    return res.sendStatus(403); // Forbidden
+  }
+
+  const postId = parseInt(req.params.postid);
+
+  if (isNaN(postId)) {
+    return res.status(400).json({ error: 'Invalid post ID' });
+  }
+
+  try {
+    const success = await unsavePostForUser(token.userId, postId);
+    if (success) {
+      return res.status(200).json({ message: 'Post unsaved' });
+    } else {
+      return res.status(404).json({ message: 'Post not found in saved list' });
+    }
+  } catch (error) {
+    console.error('Error unsaving post:', error);
     return res.sendStatus(500);
   }
 });
