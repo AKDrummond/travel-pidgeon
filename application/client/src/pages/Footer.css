@@ -47,6 +47,29 @@
   margin-top: 10px;
 }
 
+
+.footer-right-a {
+  padding-left: 1%;
+  padding-right: 1%;
+
+}
+.footer-right-b {
+  padding-left: 1%;
+  padding-right: 1%;
+
+
+}
+.footer-right-c {
+  padding-left: 1%;
+  
+}
+
+.contact {
+  justify-content: center;
+
+}
+
+
 @media (max-width: 600px) {
   .footer-top {
     flex-direction: column;

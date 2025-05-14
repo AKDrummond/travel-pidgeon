@@ -2,6 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import './ViewPost.css';
 import axios from 'axios';
+import likebutton from './images/likebutton.png';
+import fallbackimg from './fallback.png';
+
 
 const ViewPost = () => {
   const { postid } = useParams();
@@ -9,6 +12,8 @@ const ViewPost = () => {
   const [commentText, setCommentText] = useState('');
   const [comments, setComments] = useState([]);
   const [visibleCount, setVisibleCount] = useState(5);
+  //to like post
+  const [like, likePost] = useState(useState(0));
 
   useEffect(() => {
     const fetchPost = async () => {
@@ -27,6 +32,8 @@ const ViewPost = () => {
       setComments(prev => [{ text: commentText, user: "You", date: "Just now" }, ...prev]);
       setCommentText('');
     }
+  
+
   };
 
   return (
@@ -39,6 +46,7 @@ const ViewPost = () => {
               <div>
                 <h2>{post.title || 'Title'}</h2>
                 <p className="meta">Created by {post.username}, {post.created_at}</p>
+                <img src = {likebutton || fallbackimg }alt = "likebutton" className="carousel-img" onClick = {useState => likePost = 1}/>
               </div>
             </div>
             <p className="description">{post.content}</p>
@@ -76,5 +84,4 @@ const ViewPost = () => {
     </>
   );
 };
-
 export default ViewPost;
