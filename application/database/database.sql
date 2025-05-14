@@ -1,6 +1,9 @@
 CREATE DATABASE IF NOT EXISTS TravelPidgeon;
 USE TravelPidgeon;
 
+-- DROP DATABASE IF EXISTS TravelPidgeon;
+-- CREATE DATABASE TravelPidgeon;
+-- USE TravelPidgeon;
 
 -- ===============================
 -- Table Definitions
@@ -217,7 +220,7 @@ CREATE TABLE IF NOT EXISTS LocationCategories (
 );
 
 -- Creates a junction table to establish Many-to-Many between Itineraries and Locations
-DROP TABLE IF EXISTS Itinerary_Locations;
+
 CREATE TABLE IF NOT EXISTS Itinerary_Locations (
     itinerary_id INT NOT NULL,
     location_id INT NOT NULL,
@@ -229,52 +232,44 @@ CREATE TABLE IF NOT EXISTS Itinerary_Locations (
     FOREIGN KEY (location_id) REFERENCES Locations(location_id) ON DELETE CASCADE
 );
 
--- Roles Table
-CREATE TABLE Roles (
+-- Roles table
+CREATE TABLE IF NOT EXISTS Roles (
     role_id INT AUTO_INCREMENT PRIMARY KEY,
-    role_name VARCHAR(255) NOT NULL UNIQUE
+    role_name VARCHAR(100) NOT NULL UNIQUE
 );
 
--- User_Roles Junction Table (Many-to-Many between Users and Roles)
-CREATE TABLE User_Roles (
-    user_id INT,
-    role_id INT,
-    PRIMARY KEY (user_id, role_id),
-    FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE,
-    FOREIGN KEY (role_id) REFERENCES Roles(role_id) ON DELETE CASCADE
-);
-
--- Components Table
-CREATE TABLE Components (
+-- Components table (e.g., features or modules being protected)
+CREATE TABLE IF NOT EXISTS Components (
     component_id INT AUTO_INCREMENT PRIMARY KEY,
-    component_name VARCHAR(255) NOT NULL UNIQUE
+    component_name VARCHAR(100) NOT NULL UNIQUE
 );
 
--- Permissions Table
-CREATE TABLE Permissions (
-    permission_id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id INT,
-    component_id INT,
-    token VARCHAR(255), -- e.g., 'read', 'write', 'delete'
-    FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE,
-    FOREIGN KEY (component_id) REFERENCES Components(component_id) ON DELETE CASCADE
+-- Permissions: associative table between Roles and Components
+CREATE TABLE IF NOT EXISTS Permissions (
+    role_id INT NOT NULL,
+    component_id INT NOT NULL,
+    can_view BOOLEAN DEFAULT FALSE,
+    can_edit BOOLEAN DEFAULT FALSE,
+    can_delete BOOLEAN DEFAULT FALSE,
+    PRIMARY KEY (role_id, component_id),
+    FOREIGN KEY (role_id) REFERENCES Roles(role_id),
+    FOREIGN KEY (component_id) REFERENCES Components(component_id)
 );
+
+-- UserRoles: associates Users with Roles
+CREATE TABLE IF NOT EXISTS UserRoles (
+    user_id INT NOT NULL,
+    role_id INT NOT NULL,
+    PRIMARY KEY (user_id, role_id),
+    FOREIGN KEY (user_id) REFERENCES Users(user_id),
+    FOREIGN KEY (role_id) REFERENCES Roles(role_id)
+);
+
 
 -- ===============================
 -- Indexes
 -- ===============================
 
--- Index to speed up time-based view queries
-CREATE INDEX idx_viewed_at ON Location_Views(viewed_at);
-
--- Index for faster joins on Posts by location
-CREATE INDEX idx_post_location ON Posts(location_id); 
-
--- Index for filtering Locations by created time
-CREATE INDEX idx_location_created_at ON Locations(created_at);
-
--- Index to speed up comment lookups by post
-CREATE INDEX idx_comment_post ON Comments(post_id);
 
 -- ===============================
 -- Queries
