@@ -423,6 +423,7 @@ END $$
 
 -- Search Functionality
 
+
 DROP PROCEDURE IF EXISTS Search $$
 -- CREATE PROCEDURE Search(
 --     IN p_keyword VARCHAR(255)
