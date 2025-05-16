@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 import './Signup.css';
-import Header from './Header';
 
 const SignupPage = () => {
 	const [username, setUsername] = useState('');
@@ -55,7 +54,6 @@ const SignupPage = () => {
 
 	return (
 		<div className="signup-container">
-			<Header />
 			<div className="signup-box">
 				<h2>Signup</h2>
 				<input

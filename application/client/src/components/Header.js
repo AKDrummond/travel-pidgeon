@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import './Header.css';
-import logo from './logo.png';
+import logo from '../images/logo.png';
 
 const Header = () => {
   const navigate = useNavigate();

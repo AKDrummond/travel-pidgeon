@@ -1,3 +1,6 @@
+@import url('../styles/colours.css');
+
+
 .carousel {
   flex: 1.5;
   position: relative;
@@ -51,7 +54,7 @@
 }
 
 .carousel-tag {
-  background-color: #4CAF50;
+  background-color: var(--header-colour-1);
   color: white;
   padding: 4px 10px;
   border-radius: 5px;
@@ -87,7 +90,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 10px 0;
-  background-color: #d8dee9;
+  background-color: var(--header-colour-2);
   color: black;
   font-weight: bold;
   border-radius: 8px;
@@ -96,7 +99,7 @@
 }
 
 .view-all {
-  background-color: #3b4252;
+  background-color: var(--button-colour-1);
   color: white;
   border: none;
   border-radius: 6px;
@@ -173,18 +176,6 @@
     height: 180px;
   }
 
-  .category-header {
-    background-color: #d8dee9;
-    padding: 6px 12px;
-    border-radius: 10px;
-    margin: 20px 5% 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 1rem;
-    font-weight: bold;
-  }
-  
 
   .view-all {
     align-self: flex-end;

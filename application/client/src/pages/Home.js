@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import Header from './Header';
-import fallbackimg from './fallback.png';
+import Header from '../components/Header';
+import fallbackimg from '../images/fallback.png';
 import './Home.css';
 
 const categories = [

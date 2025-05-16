@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
-import Header from './Header';
 import './Search.css';
 
 const SearchPage = () => {
@@ -62,7 +61,7 @@ const SearchPage = () => {
   const paged = filtered.slice(page * pageSize, (page + 1) * pageSize);
 
   const renderCard = (item) => {
-    const fallback = '/fallback.png';
+    const fallback = '../images/fallback.png';
 
     if (filters.type === 'user') {
       return (
@@ -95,7 +94,6 @@ const SearchPage = () => {
 
   return (
     <>
-      <Header />
       <div className="search-page">
         <div className="breadcrumb">Home &gt; Search</div>
 

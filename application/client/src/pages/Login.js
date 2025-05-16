@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import axios from 'axios';
-import Header from './Header';
 import './Login.css';
 
 const LoginPage = () => {
@@ -34,7 +33,6 @@ const LoginPage = () => {
 
   return (
     <>
-      <Header />
       <div className="login-container">
         <div className="login-box">
           <h2>Username</h2>

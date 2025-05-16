@@ -1,7 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
-import Header from './Header';
-import Footer from './Footer';
 import './EditLocation.css';
 import { useParams } from 'react-router-dom';
 
@@ -74,8 +72,6 @@ const EditLocation = () => {
 
   return (
     <div className="create-post-container">
-      <Header />
-
       <div className="content-container">
         <div className="media-carousel">
           {mediaFiles.length > 0 ? (
@@ -133,8 +129,6 @@ const EditLocation = () => {
           <button type="submit">Save</button>
         </form>
       </div>
-
-      <Footer />
     </div>
   );
 };

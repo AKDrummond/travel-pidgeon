@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import './Profile.css';
 import { useNavigate, useParams } from 'react-router-dom';
-import Header from './Header';
 
 import axios from 'axios';
 
@@ -47,7 +46,6 @@ const Profile = () => {
 
   return (
     <>
-      <Header />
       <div className="profile-page">
         <div className="profile-header">
           <div className="profile-pic">

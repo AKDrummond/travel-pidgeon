@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import axios from 'axios';
-import Header from './Header';
 import './ViewLocation.css';
 
 const ViewLocation = () => {
@@ -26,7 +25,6 @@ const ViewLocation = () => {
   if (!locationData) {
     return (
       <>
-        <Header />
         <div className="location-container">
           <p>Loading or location not found.</p>
         </div>
@@ -40,7 +38,6 @@ const ViewLocation = () => {
 
   return (
     <>
-      <Header />
       <div className="location-container">
         <h1>{name}</h1>
         <div className="location-meta">
