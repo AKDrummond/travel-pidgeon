@@ -58,7 +58,7 @@ const SearchPage = () => {
 
     if (filters.type === 'user') {
       return (
-        <div key={item.username} className="location-card" onClick={() => navigate(`/profile/${item.user_id || fallback}`)}>
+        <div key={item.username} className="location-card" onClick={() => navigate(`/profile/${item.user_id || item.username}`)}>
           <img src={item.profile_picture_url || fallback} alt={item.username} />
           <div className="card-title">{item.username}</div>
         </div>
@@ -87,6 +87,7 @@ const SearchPage = () => {
 
   return (
     <>
+      <Header />
       <div className="search-page">
         <div className="breadcrumb">Home &gt; Search</div>
 
