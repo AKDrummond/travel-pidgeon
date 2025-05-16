@@ -20,6 +20,11 @@ import postRouter from './server/routes/post.js';
 import mediaHandling from './server/config/mediaHandling.js';
 import suggestRouter from './server/routes/suggestSearch.js';
 
+app.use((req, res, next) => {
+  console.log("URL called: ", req.originalUrl);
+  next();
+})
+
 // const passRecRouter = require('./server/routes/password-recov');
 app.use('/api/user', userRouter);
 app.use('/api/itinerary', iteneraryRouter);
