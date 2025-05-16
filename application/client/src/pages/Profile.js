@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import './Profile.css';
 import { useNavigate, useParams } from 'react-router-dom';
 import Header from './Header';
-import Footer from './Footer';
+
 import axios from 'axios';
 
 const Profile = () => {
@@ -104,7 +104,7 @@ const Profile = () => {
 
         <button className="fab" onClick={() => navigate('/createlocation')}>+</button>
       </div>
-      <Footer />
+    
     </>
   );
 };

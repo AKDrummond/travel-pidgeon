@@ -46,7 +46,7 @@ const ViewPost = () => {
               <div>
                 <h2>{post.title || 'Title'}</h2>
                 <p className="meta">Created by {post.username}, {post.created_at}</p>
-                <img src = {likebutton || fallbackimg }alt = "likebutton" className="carousel-img" onClick = {useState => likePost = 1}/>
+                <img src = {likebutton || fallbackimg }alt = "likebutton" className="like-button" onClick = {useState => likePost = 1}/>
               </div>
             </div>
             <p className="description">{post.content}</p>
