@@ -5,9 +5,9 @@ import Header from './Header';
 import './Search.css';
 
 const SearchPage = () => {
-  const [locations, setLocations] = useState([]);
+  const [results, setResults] = useState([]);
   const [filtered, setFiltered] = useState([]);
-  const [filters, setFilters] = useState({ keyword: '', type: '', category: '', sort: '' });
+  const [filters, setFilters] = useState({ keyword: '', type: 'location', sort: '' });
   const [page, setPage] = useState(0);
   const pageSize = 28;
 
@@ -17,40 +17,76 @@ const SearchPage = () => {
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const keyword = params.get('keyword');
+    const type = params.get('type') || 'location';
     if (keyword) setFilters((prev) => ({ ...prev, keyword }));
+    if (type) setFilters((prev) => ({ ...prev, type }));
   }, [location]);
 
   useEffect(() => {
+    if (!filters.keyword) return;
+    const endpoint =
+      filters.type === 'user'
+        ? '/api/user/search'
+        : filters.type === 'post'
+        ? '/api/post/search'
+        : '/api/location/search';
+
     axios
-      .get('/api/location/search', { params: { keyword: filters.keyword } })
+      .get(endpoint, { params: { keyword: filters.keyword } })
       .then((res) => {
-        setLocations(res.data.retVal || []);
-      });
-  }, [filters.keyword]);
+        const data = res.data.retVal || res.data.posts || [];
+        setResults(data);
+      })
+      .catch(() => setResults([]));
+  }, [filters.keyword, filters.type]);
 
   useEffect(() => {
-    let result = [...locations];
-
-    if (filters.category)
-      result = result.filter((l) => l.category === filters.category);
-    if (filters.type)
-      result = result.filter((l) => l.type === filters.type);
-
+    let result = [...results];
     if (filters.sort === 'A-Z') {
-      result.sort((a, b) => a.name.localeCompare(b.name));
+      result.sort((a, b) => (a.name || a.username || '').localeCompare(b.name || b.username || ''));
     } else if (filters.sort === 'Z-A') {
-      result.sort((a, b) => b.name.localeCompare(a.name));
+      result.sort((a, b) => (b.name || b.username || '').localeCompare(a.name || a.username || ''));
     }
-
     setFiltered(result);
     setPage(0);
-  }, [locations, filters.category, filters.type, filters.sort]);
+  }, [results, filters.sort]);
 
-  const pagedLocations = filtered.slice(page * pageSize, (page + 1) * pageSize);
+  const paged = filtered.slice(page * pageSize, (page + 1) * pageSize);
+
+  const renderCard = (item) => {
+    const fallback = '/fallback.png';
+
+    if (filters.type === 'user') {
+      return (
+        <div key={item.username} className="location-card" onClick={() => navigate(`/profile/${item.user_id || fallback}`)}>
+          <img src={item.profile_picture_url || fallback} alt={item.username} />
+          <div className="card-title">{item.username}</div>
+        </div>
+      );
+    }
+
+    if (filters.type === 'post') {
+      const media = (item.media_url || '').split(' ').find(url => /\.(jpg|jpeg|png|gif|webp)$/i.test(url)) || fallback;
+      return (
+        <div key={item.post_id} className="location-card" onClick={() => navigate(`/post/${item.post_id}`)}>
+          <img src={media} alt="Post" />
+          <div className="card-title">{item.content?.slice(0, 40)}...</div>
+        </div>
+      );
+    }
+
+    const mediaArray = item.media_url?.split(' ').filter(Boolean) || [];
+    const firstImage = mediaArray.find((url) => /\.(jpg|jpeg|png|gif|webp)$/i.test(url)) || fallback;
+    return (
+      <div key={item.location_id} className="location-card" onClick={() => navigate(`/location/${item.location_id}`)}>
+        <img src={firstImage} alt={item.name} />
+        <div className="card-title">{item.name}</div>
+      </div>
+    );
+  };
 
   return (
     <>
-      <Header />
       <div className="search-page">
         <div className="breadcrumb">Home &gt; Search</div>
 
@@ -60,16 +96,10 @@ const SearchPage = () => {
             value={filters.keyword}
             onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
           />
-          <select onChange={(e) => setFilters({ ...filters, category: e.target.value })}>
-            <option value="">Category</option>
-            <option value="Food">Food</option>
-            <option value="Parks">Parks</option>
-            <option value="Hiking">Hiking</option>
-          </select>
-          <select onChange={(e) => setFilters({ ...filters, type: e.target.value })}>
-            <option value="">Type</option>
-            <option value="View">View</option>
-            <option value="Nightlife">Nightlife</option>
+          <select value={filters.type} onChange={(e) => setFilters({ ...filters, type: e.target.value })}>
+            <option value="location">Location</option>
+            <option value="user">User</option>
+            <option value="post">Post</option>
           </select>
           <select onChange={(e) => setFilters({ ...filters, sort: e.target.value })}>
             <option value="">Sort By</option>
@@ -85,24 +115,7 @@ const SearchPage = () => {
         </div>
 
         <div className="results-grid">
-          {pagedLocations.map((loc) => {
-            const mediaArray = loc.media_url?.split(' ').filter(Boolean) || [];
-            const firstImage = mediaArray.find((url) =>
-              /\.(jpg|jpeg|png|gif|webp)$/i.test(url)
-            );
-            const displayUrl = firstImage || '/fallback.jpg';
-
-            return (
-              <div
-                key={loc.location_id}
-                className="location-card"
-                onClick={() => navigate(`/location/${loc.location_id}`)}
-              >
-                <img src={displayUrl} alt={loc.name} />
-                <div className="card-title">{loc.name}</div>
-              </div>
-            );
-          })}
+          {paged.map((item) => renderCard(item))}
         </div>
 
         <div className="pagination-controls">
