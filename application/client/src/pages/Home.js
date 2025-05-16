@@ -19,14 +19,13 @@ const fallbackLocation = {
   media_url: fallbackimg,
 };
 
-const language = localStorage.getItem('language') || 'en';
-
-
 const HomePage = () => {
   const [grouped, setGrouped] = useState({});
   const [carouselLoc, setCarouselLoc] = useState(Array(5).fill(fallbackLocation));
   const [carouselIndex, setCarouselIndex] = useState(0);
   const navigate = useNavigate();
+  const language = localStorage.getItem('language') || 'en';
+
 
   useEffect(() => {
     axios.get('/api/location/everything')

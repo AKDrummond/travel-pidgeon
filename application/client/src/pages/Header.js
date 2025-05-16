@@ -111,9 +111,6 @@ const Header = () => {
             <option value="en">English</option>
             <option value="gd">Scots Gaelic</option>
           </select>
-          <button className="about-btn" onClick={() => navigate('/about')}>
-                {language === 'gd' ? 'Sgioba' : 'About Team'}
-          </button>
           {isLoggedIn ? (
             <>
               <button className="logout-btn" onClick={handleLogout}>
