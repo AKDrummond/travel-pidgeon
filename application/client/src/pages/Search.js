@@ -7,7 +7,7 @@ import './Search.css';
 const SearchPage = () => {
   const [results, setResults] = useState([]);
   const [filtered, setFiltered] = useState([]);
-  const [filters, setFilters] = useState({ keyword: '', type: 'location', sort: '' });
+  const [filters, setFilters] = useState({ keyword: '', type: 'location', category: '', sort: '' });
   const [page, setPage] = useState(0);
   const pageSize = 28;
 
@@ -42,14 +42,22 @@ const SearchPage = () => {
 
   useEffect(() => {
     let result = [...results];
+
+    if (filters.type === 'location' && filters.category) {
+      result = result.filter((l) =>
+        (l.tags || '').toLowerCase().includes(filters.category.toLowerCase())
+      );
+    }
+
     if (filters.sort === 'A-Z') {
       result.sort((a, b) => (a.name || a.username || '').localeCompare(b.name || b.username || ''));
     } else if (filters.sort === 'Z-A') {
       result.sort((a, b) => (b.name || b.username || '').localeCompare(a.name || a.username || ''));
     }
+
     setFiltered(result);
     setPage(0);
-  }, [results, filters.sort]);
+  }, [results, filters.category, filters.sort, filters.type]);
 
   const paged = filtered.slice(page * pageSize, (page + 1) * pageSize);
 
@@ -97,11 +105,26 @@ const SearchPage = () => {
             value={filters.keyword}
             onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
           />
+
           <select value={filters.type} onChange={(e) => setFilters({ ...filters, type: e.target.value })}>
             <option value="location">Location</option>
             <option value="user">User</option>
             <option value="post">Post</option>
           </select>
+
+          {/* Show category filter only for location */}
+          {filters.type === 'location' && (
+            <select value={filters.category} onChange={(e) => setFilters({ ...filters, category: e.target.value })}>
+              <option value="">Category</option>
+              <option value="Food">Food</option>
+              <option value="Parks">Parks</option>
+              <option value="Hiking">Hiking</option>
+              <option value="Beach">Beach</option>
+              <option value="View">View</option>
+              <option value="Nightlife">Nightlife</option>
+            </select>
+          )}
+
           <select onChange={(e) => setFilters({ ...filters, sort: e.target.value })}>
             <option value="">Sort By</option>
             <option value="A-Z">A–Z</option>
