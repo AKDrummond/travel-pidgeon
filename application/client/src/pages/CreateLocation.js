@@ -1,7 +1,5 @@
 import React, { useState, useRef } from 'react';
 import axios from 'axios';
-import Header from './Header';
-import Footer from './Footer';
 import './CreateLocation.css';
 
 const CreateLocation = () => {
@@ -11,6 +9,7 @@ const CreateLocation = () => {
   const [description, setDescription] = useState('');
   const [tags, setTags] = useState('');
   const [location, setLocation] = useState('');
+  const language = localStorage.getItem('language') || 'en';
 
   const fileInputRef = useRef();
 
@@ -72,9 +71,13 @@ const CreateLocation = () => {
               <button type="button" onClick={nextMedia}>▶</button>
             </div>
           ) : (
-            <div className="carousel-placeholder">No media uploaded yet.</div>
+            <div className="carousel-placeholder">
+              {language === 'gd' ? 'Chan eil dad air a luchdachadh suas' : 'No media uploaded yet.'}
+            </div>
           )}
-          <button className="upload-btn" type="button" onClick={() => fileInputRef.current.click()}>Upload</button>
+          <button className="upload-btn" type="button" onClick={() => fileInputRef.current.click()}>
+            {language === 'gd' ? 'Luchdaich suas' : 'Upload'}
+          </button>
           <input
             type="file"
             multiple
@@ -86,32 +89,48 @@ const CreateLocation = () => {
         </div>
 
         <form className="post-form" onSubmit={handleSubmit}>
-          <h3>Create Location</h3>
+          <h3>{language === 'gd' ? 'Cuir àite' : 'Create Location'}</h3>
           <input
             type="text"
-            placeholder="Name"
+            placeholder={
+                  language === 'gd'
+                    ? 'Ainm'
+                    : 'Name'
+                }
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
           <textarea
-            placeholder="Description (0/300)"
+            placeholder={
+                  language === 'gd'
+                    ? 'Tuairisgeul'
+                    : 'Description'
+                }
             maxLength="300"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
           />
           <input
             type="text"
-            placeholder="Tags Ex:(park, food, river)"
+            placeholder={
+                  language === 'gd'
+                    ? 'Tags eisimpleir: (pàirc, biadh, abhainn)'
+                    : 'Tags Ex:(park, food, river)'
+                }
             value={tags}
             onChange={(e) => setTags(e.target.value)}
           />
           <input
             type="text"
-            placeholder="City"
+            placeholder={
+                  language === 'gd'
+                    ? 'Cathair-bhaile'
+                    : 'City'
+                }
             value={location}
             onChange={(e) => setLocation(e.target.value)}
           />
-          <button type="submit">Create</button>
+          <button type="submit">{language === 'gd' ? 'Cuir' : 'Create'}</button>
         </form>
       </div>
 
