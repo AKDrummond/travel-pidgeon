@@ -144,7 +144,7 @@
 .login-btn,
 .logout-btn {
   padding: 4px 8px;
-  background-color: #6677cc;
+  background-color: #88c0d0;
   color: white;
   border: none;
   border-radius: 20px;
@@ -157,6 +157,27 @@
   width: 40px;
   border-radius: 50%;
   object-fit: cover;
+  cursor: pointer;
+}
+
+  /* lang */
+  .lang-dropdown {
+  background-color: white;
+  color: #333;
+  padding: 4px 8px;
+  border-radius: 20px;
+  border: none;
+  cursor: pointer;
+  margin-right: 10px;
+}
+
+/* about */
+.about-btn {
+  background-color: #88c0d0;
+  color: white;
+  padding: 4px 10px;
+  border-radius: 20px;
+  border: none;
   cursor: pointer;
 }
 
@@ -177,4 +198,5 @@
   .search-bar {
     max-width: 100%;
   }
+
 }

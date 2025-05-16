@@ -19,6 +19,9 @@ const fallbackLocation = {
   media_url: fallbackimg,
 };
 
+const language = localStorage.getItem('language') || 'en';
+
+
 const HomePage = () => {
   const [grouped, setGrouped] = useState({});
   const [carouselLoc, setCarouselLoc] = useState(Array(5).fill(fallbackLocation));
@@ -73,13 +76,16 @@ const HomePage = () => {
         {}
         <div className="intro-carousel-container">
           <div className="intro-text">
-            <h1>Discover Amazing Places</h1>
+            <h1>
+              {language === 'gd' ? 'Faigh Áiteanna Iontacha' : 'Discover Amazing Places'}
+            </h1>
             <p>
-            With TravelPigeon, discover, bookmark, and recommend the gems 
-            between landmarks, from the coffee shops to the mountains. 
-            Browse best choices or go further into the selection by type 
-            to know where to go next.
+              {language === 'gd'
+                ? 'Le TravelPigeon, aimsigh, sábháil, agus mol na seoda idir na suíomhanna móra – ón gcaifé go dtí na sléibhte. Brabhsáil na roghanna is fearr nó roghnaigh de réir cineáil le fáil amach cá háit le dul.'
+                : 'With TravelPigeon, discover, bookmark, and recommend the gems between landmarks, from the coffee shops to the mountains. Browse best choices or go further into the selection by type to know where to go next.'
+              }
             </p>
+
           </div>
 
           <div className="carousel">
@@ -124,8 +130,9 @@ const HomePage = () => {
                 className="view-all"
                 onClick={() => navigate(`/search?keyword=${encodeURIComponent(cat)}`)}
               >
-                View All
+                {language === 'gd' ? 'Féach Uile' : 'View All'}
               </button>
+
             </div>
 
             <div className="location-row">
@@ -148,7 +155,10 @@ const HomePage = () => {
         ))}
 
         <div className="footer-button">
-          <button className="search-btn" onClick={() => navigate('/search')}>Search</button>
+          <button className="search-btn" onClick={() => navigate('/search')}>
+            {language === 'gd' ? 'Cuardaigh' : 'Search'}
+          </button>
+
         </div>
       </div>
     </>

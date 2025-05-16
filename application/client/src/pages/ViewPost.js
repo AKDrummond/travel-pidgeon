@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import './ViewPost.css';
 import axios from 'axios';
-import likebutton from './images/likebutton.png';
+import likebutton from '../images/likebutton.png';
 import fallbackimg from './fallback.png';
 
 

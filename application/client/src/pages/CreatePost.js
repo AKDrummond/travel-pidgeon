@@ -1,8 +1,6 @@
 import React, { useState } from "react";
 import './CreatePost.css';
 import axios from 'axios';
-import Header from './Header';
-import Footer from './Footer';
 
 const CreatePost = () => {
   const [title, setTitle] = useState("");

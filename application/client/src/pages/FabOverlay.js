@@ -14,12 +14,20 @@ const FabOverlay = () => {
 
   if (!isLoggedIn) return null;
 
+  const language = localStorage.getItem('language') || 'en';
+
   return (
     <div className="fab-overlay">
       <div className={`fab-menu ${showMenu ? 'open' : ''}`}>
-        <button onClick={() => navigate('/createlocation')}>Create Location</button>
-        <button onClick={() => navigate('/createpost')}>Create Post</button>
-        <button onClick={() => navigate('/createitinerary')}>Create Itinerary</button>
+        <button onClick={() => navigate('/createlocation')}>
+          {language === 'gd' ? 'Cruthaich Àite' : 'Create Location'}
+        </button>
+        <button onClick={() => navigate('/createpost')}>
+          {language === 'gd' ? 'Cruthaich Post' : 'Create Post'}
+        </button>
+        <button onClick={() => navigate('/createitinerary')}>
+          {language === 'gd' ? 'Cruthaich clàr-siubhail' : 'Create Itinerary'}
+        </button>
       </div>
       <div className="fab-main" onClick={() => setShowMenu(prev => !prev)}>
         ＋

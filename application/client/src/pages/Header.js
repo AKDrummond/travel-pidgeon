@@ -22,6 +22,16 @@ const Header = () => {
     navigate('/login');
   };
 
+  const [language, setLanguage] = useState(localStorage.getItem('language') || 'en');
+
+  const handleLanguageChange = (e) => {
+    const newLang = e.target.value;
+    localStorage.setItem('language', newLang);
+    setLanguage(newLang);
+    window.location.reload(); // full refresh to apply to all components
+  };
+
+
   useEffect(() => {
     const fetchSuggestions = async () => {
       if (!searchText.trim()) return setSuggestions([]);
@@ -56,17 +66,31 @@ const Header = () => {
         <div className="header-center">
           <div className="search-wrapper">
             <select className="search-select" value={searchType} onChange={(e) => setSearchType(e.target.value)}>
-              <option value="all">All</option>
-              <option value="location">Location</option>
-              <option value="itinerary">Itinerary</option>
-              <option value="user">User</option>
-              <option value="post">Post</option>
+              <option value="all">
+                {language === 'gd' ? 'Uile' : 'All'}
+              </option>
+              <option value="location">
+                {language === 'gd' ? 'Àite' : 'Location'}
+              </option>
+              <option value="itinerary">
+                {language === 'gd' ? 'Clàr-siubhail' : 'Itinerary'}
+              </option>
+              <option value="user">
+                {language === 'gd' ? 'Cleachdaiche' : 'User'}
+              </option>
+              <option value="post">
+                {language === 'gd' ? 'Post' : 'Post'}
+              </option>
             </select>
             <div className="search-input-container">
               <input
                 type="text"
                 className="search-bar"
-                placeholder="Search Locations, Posts, Users, and more..."
+                placeholder={
+                  language === 'gd'
+                    ? 'Lorg Àiteachan, Puist, Cleachdaichean is eile...'
+                    : 'Search Locations, Posts, Users, and more...'
+                }
                 value={searchText}
                 onChange={(e) => setSearchText(e.target.value)}
                 onKeyDown={handleSearch}
@@ -74,19 +98,27 @@ const Header = () => {
               {suggestions.length > 0 && (
                 <ul className="search-suggestions">
                   {suggestions.map((s, idx) => (
-                    <li key={idx} onClick={() => handleSuggestionClick(s)}>
-                      {s}
-                    </li>
+                    <li key={idx} onClick={() => handleSuggestionClick(s)}>{s}</li>
                   ))}
                 </ul>
               )}
             </div>
           </div>
         </div>
+
         <div className="header-right">
+          <select value={language} onChange={handleLanguageChange} className="language-select">
+            <option value="en">English</option>
+            <option value="gd">Scots Gaelic</option>
+          </select>
+          <button className="about-btn" onClick={() => navigate('/about')}>
+                {language === 'gd' ? 'Sgioba' : 'About Team'}
+          </button>
           {isLoggedIn ? (
             <>
-              <button className="logout-btn" onClick={handleLogout}>Logout</button>
+              <button className="logout-btn" onClick={handleLogout}>
+                {language === 'gd' ? 'Soidhnig a-mach' : 'Logout'}
+              </button>
               <img
                 src="/profile-pic.png"
                 alt="Profile"
@@ -101,7 +133,9 @@ const Header = () => {
               />
             </>
           ) : (
-            <button className="login-btn" onClick={() => navigate('/login')}>Login</button>
+            <button className="login-btn" onClick={() => navigate('/login')}>
+              {language === 'gd' ? 'Soidhnig a-steach' : 'Login'}
+            </button>
           )}
         </div>
       </div>
