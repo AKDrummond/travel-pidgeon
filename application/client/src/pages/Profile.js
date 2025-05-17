@@ -77,72 +77,68 @@ const Profile = () => {
         </div>
 
         <div className="profile-grid">
-          {content.map((item, i) => (
-            <div className="profile-card" key={i}>
-              <p>{item.name || item.title}</p>
-              <div className="card-hover-icons">
-                <span
-                  title="View"
-                  onClick={() => {
-                    if (activeTab === 'locations') {
-                      navigate(`/location/${item.location_id}`);
-                    } else if (activeTab === 'itineraries') {
-                      navigate(`/itinerary/${item.itinerary_id}`);
-                    } else if (activeTab === 'posts' && item.post_id) {
-                      navigate(`/post/${item.post_id}`);
-                    } else {
-                      console.warn("Unrecognized or missing item ID:", item);
-                    }
-                  }}
-                >👁</span>
-                <span
-                  title="Edit"
-                  onClick={() => {
-                    if (activeTab === 'posts') {
-                      navigate(`/editpost/${item.post_id}`);
-                    } else if (activeTab === 'locations') {
-                      navigate(`/editlocation/${item.location_id}`);
-                    } else if (activeTab === 'itineraries') {
-                      navigate(`/edititinerary/${item.itinerary_id}`);
-                    }
-                  }}
-                >✏️</span>
-                <span
-                  title="Delete"
-                  className="danger"
-                  onClick={async () => {
-                    const confirmed = window.confirm("Are you sure you want to delete this item?");
-                    if (!confirmed) return;
+          {content.map((item, i) => {
+            const fallback = '/fallback.png';
+            const mediaArray = (item.media_url || '').split(' ').filter(Boolean);
+            const firstImage = mediaArray.find(url => /\.(jpg|jpeg|png|gif|webp)$/i.test(url)) || fallback;
 
-                    const token = localStorage.getItem('token');
-                    if (!token) return alert("You must be logged in to delete.");
+            let title = item.name || item.title || item.content?.slice(0, 40) || 'Untitled';
 
-                    const config = { headers: { Authorization: token } };
+            return (
+              <div className="location-card profile-card" key={i}>
+                <img src={firstImage} alt={title} />
+                <div className="card-title">{title}</div>
+                <div className="card-hover-icons">
+                  <span
+                    title="View"
+                    onClick={() => {
+                      if (activeTab === 'locations') navigate(`/location/${item.location_id}`);
+                      else if (activeTab === 'itineraries') navigate(`/itinerary/${item.itinerary_id}`);
+                      else if (activeTab === 'posts' && item.post_id) navigate(`/post/${item.post_id}`);
+                    }}
+                  >👁</span>
 
-                    try {
-                      if (activeTab === 'posts') {
-                        await axios.delete(`/api/post/${item.post_id}`, config);
-                      } else if (activeTab === 'locations') {
-                        await axios.delete(`/api/location/${item.location_id}`, config);
-                      } else {
-                        return alert("Delete not supported for this content type.");
+                  <span
+                    title="Edit"
+                    onClick={() => {
+                      if (activeTab === 'posts') navigate(`/editpost/${item.post_id}`);
+                      else if (activeTab === 'locations') navigate(`/editlocation/${item.location_id}`);
+                      else if (activeTab === 'itineraries') navigate(`/edititinerary/${item.itinerary_id}`);
+                    }}
+                  >✏️</span>
+
+                  <span
+                    title="Delete"
+                    className="danger"
+                    onClick={async () => {
+                      if (!window.confirm("Are you sure you want to delete this item?")) return;
+
+                      const token = localStorage.getItem('token');
+                      if (!token) return alert("You must be logged in to delete.");
+                      const config = { headers: { Authorization: token } };
+
+                      try {
+                        if (activeTab === 'posts') await axios.delete(`/api/post/${item.post_id}`, config);
+                        else if (activeTab === 'locations') await axios.delete(`/api/location/${item.location_id}`, config);
+                        else if (activeTab === 'itineraries') await axios.delete(`/api/itinerary/${item.itinerary_id}`, config);
+
+                        setContent(prev => prev.filter(p =>
+                          (activeTab === 'posts' && p.post_id !== item.post_id) ||
+                          (activeTab === 'locations' && p.location_id !== item.location_id) ||
+                          (activeTab === 'itineraries' && p.itinerary_id !== item.itinerary_id)
+                        ));
+                      } catch (err) {
+                        console.error("Delete failed", err);
+                        alert("Delete failed: " + (err.response?.data || err.message));
                       }
-
-                      // Remove deleted item from view
-                      setContent(prev => prev.filter(p =>
-                        (activeTab === 'posts' && p.post_id !== item.post_id) ||
-                        (activeTab === 'locations' && p.location_id !== item.location_id)
-                      ));
-                    } catch (err) {
-                      console.error("Delete failed", err);
-                      alert("Delete failed: " + (err.response?.data || err.message));
-                    }
-                  }}
-                >🗑</span>
+                    }}
+                  >🗑</span>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
+
 
         <button className="fab" onClick={() => navigate('/createlocation')}>+</button>
       </div>
