@@ -8,16 +8,18 @@ import fallbackimg from '../images/fallback.png';
 
 const ViewPost = () => {
   const { postid } = useParams();
+  console.log("ViewPost.js ln 11: Calling api/post/:postid", postid);
   const [post, setPost] = useState(null);
   const [commentText, setCommentText] = useState('');
   const [comments, setComments] = useState([]);
   const [visibleCount, setVisibleCount] = useState(5);
   //to like post
-  const [like, likePost] = useState(useState(0));
+  const [like, likePost] = useState(0);
 
   useEffect(() => {
     const fetchPost = async () => {
       try {
+        console.log("ViewPost.js ln 21: Calling api/post/:postid", postid);
         const res = await axios.get(`/api/post/${postid}`);
         setPost(res.data.retVal);
       } catch {
@@ -46,7 +48,7 @@ const ViewPost = () => {
               <div>
                 <h2>{post.title || 'Title'}</h2>
                 <p className="meta">Created by {post.username}, {post.created_at}</p>
-                <img src = {likebutton || fallbackimg }alt = "likebutton" className="like-button" onClick = {useState => likePost = 1}/>
+                <img src = {likebutton || fallbackimg }alt = "likebutton" className="like-button" onClick = {() => likePost(prev => prev === 0 ? 1:0)}/>
               </div>
             </div>
             <p className="description">{post.content}</p>
