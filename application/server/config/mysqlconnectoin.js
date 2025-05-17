@@ -232,6 +232,25 @@ export async function getItinerary(itineraryId) {
   return itineraryInfo;
 }
 
+// export async function deletePost(postid){
+//   const [result] = await pool.query(`
+//     DELETE 
+//     FROM Posts
+//     WHERE post_id = ? 
+//     `, [postid]);
+//   console.log("in mysqlconnection", result);
+//   return result;
+// }
+export async function deleteItinerary(itineraryId) {
+  const [result] = await pool.query(`
+    DELETE
+    FROM Itineraries
+    WHERE itinerary_id = ?
+    `, [itineraryId]);
+    console.log("In deleteItinerary result:\n", result);
+  return result;
+}
+
 export async function createComment(userId, postId, content) {
   const query = `INSERT INTO Comments (user_id, post_id, comment_content) VALUES (?, ?, ?)`;
   const [result] = await connection.execute(query, [userId, postId, content]);
