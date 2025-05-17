@@ -78,6 +78,7 @@ const Profile = () => {
 
         <div className="profile-grid">
           {content.map((item, i) => {
+            // const fallback = '../images/fallback.png';
             const fallback = '../images/fallback.png';
             const mediaArray = (item.media_url || '').split(' ').filter(Boolean);
             const image = mediaArray.find(url => /\.(jpg|jpeg|png|gif|webp)$/i.test(url)) || fallback;

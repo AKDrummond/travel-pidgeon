@@ -54,7 +54,7 @@ const CreateItinerary = () => {
     const formData = new FormData();
     formData.append("title", title);
     formData.append("description", description);
-    if (coverImage) formData.append("cover", coverImage);
+    if (coverImage) formData.append("file", coverImage);
     formData.append(
       "steps",
       JSON.stringify(steps.filter((s) => s.location || s.isCustom))

@@ -41,7 +41,7 @@ function App() {
           <Route path="/CreateLocation" element={<CreateLocation />} />
           <Route path="/location/:locationid" element={<ViewLocation />} />
           <Route path="/Post/:postid" element={<ViewPost />} />
-          <Route path="/Itinerary/:Itineraryid" element={<ViewItinerary />} />
+          <Route path="/itinerary/:itineraryid" element={<ViewItinerary />} />
           <Route path="/CreateItinerary" element={<CreateItinerary />} />
           <Route path="/about" element={<TeamPage />} />
           <Route path="/home" element={<HomePage />}></Route>

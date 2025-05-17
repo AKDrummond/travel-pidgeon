@@ -10,7 +10,7 @@ import {jwtDecoder, privateKey} from './authentication.js';
 //Create Itinerary
 // POST /api/itinerary/create
 //body: userid, title, content, destList, plannedTime, sharedUsers
-router.post('/create', upload.single("file"), async (req, res) => {
+router.post('/create', upload.array("file"), async (req, res) => {
     console.log(req.originalUrl, '\n', req.body);
     const {title, description, steps, sharedUsers} = req.body;
     const plannedSteps = JSON.stringify(steps);
@@ -57,6 +57,7 @@ router.post('/create', upload.single("file"), async (req, res) => {
 //Returns itenerary_id, user_id, itinerary_title, itinerary_content, itinerary_media
 //  destination_list, planned_time, shared_users
 router.get('/:itineraryid', async (req, res) => {
+  console.log("Getting Itinerary, req.params.itineraryid: ", req.params.itineraryid);
   let retVal = await getItinerary(req.params.itineraryid);
   [retVal] = retVal;
   console.log(retVal);
@@ -87,7 +88,8 @@ router.delete('/:itineraryid', async (req, res) => {
   }
   console.log("Itinerary found\n", itinerary);
   //If not owner of itinerary return error
-  if(token.userId != itinerary.itinerary_id){
+  if(token.userId != itinerary.user_id){
+    console.log("token.userId: %d\titinerary.user_id %d",token.userId, itinerary.user_id);
     return res.sendStatus(400);
   }
   const result = await deleteItinerary(itinerary.itinerary_id);

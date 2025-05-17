@@ -15,6 +15,7 @@ const ViewItinerary = () => {
       .catch((err) => {
         console.error("Error loading itinerary", err);
       });
+      console.log(itineraryid);
   }, [itineraryid]);
 
   const getFirstImage = (mediaStr) => {
