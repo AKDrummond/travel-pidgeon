@@ -1,0 +1,18 @@
+:root {
+  /* Header Colours */
+  --header-colour-1: #5e81ac;
+  --header-colour-2: #81a1c1;
+
+  /* Button Colours */
+  --button-colour-1: #3b4252;
+  --button-colour-2: #2e3440;
+
+  /* Backgrounds */
+  --bg-light: #f4f4f9;
+  --bg-dark: #2c2c2c;
+
+  /* Text */
+  --text-primary: #222;
+  --text-secondary: #666;
+  
+}
