@@ -60,7 +60,7 @@ const ViewPost = () => {
                 <img src = {likebutton || fallbackimg }alt = "likebutton" className="like-button" onClick = {() => likePost(prev => prev === 0 ? 1:0)}/>
               </div>
             </div>
-            <p className="description">{post.content}</p>
+            <p className="description">{post.post_content}</p>
           </div>
         )}
 
