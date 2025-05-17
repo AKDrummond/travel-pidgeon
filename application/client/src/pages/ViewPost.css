@@ -105,4 +105,11 @@
     border-radius: 6px;
     cursor: pointer;
   }
+
+  .like-button {
+    height: 15px;
+    width: 15px;
+    object-fit: contain;
+    cursor: pointer;
+  }
   
