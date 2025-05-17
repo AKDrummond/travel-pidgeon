@@ -88,13 +88,57 @@ const Profile = () => {
                       navigate(`/location/${item.location_id}`);
                     } else if (activeTab === 'itineraries') {
                       navigate(`/itinerary/${item.itinerary_id}`);
-                    } else if (activeTab === 'posts') {
+                    } else if (activeTab === 'posts' && item.post_id) {
                       navigate(`/post/${item.post_id}`);
+                    } else {
+                      console.warn("Unrecognized or missing item ID:", item);
                     }
                   }}
                 >👁</span>
-                <span title="Edit">✏️</span>
-                <span title="Delete" className="danger" onClick={() => alert('Confirm delete')}>🗑</span>
+                <span
+                  title="Edit"
+                  onClick={() => {
+                    if (activeTab === 'posts') {
+                      navigate(`/editpost/${item.post_id}`);
+                    } else if (activeTab === 'locations') {
+                      navigate(`/editlocation/${item.location_id}`);
+                    } else if (activeTab === 'itineraries') {
+                      navigate(`/edititinerary/${item.itinerary_id}`);
+                    }
+                  }}
+                >✏️</span>
+                <span
+                  title="Delete"
+                  className="danger"
+                  onClick={async () => {
+                    const confirmed = window.confirm("Are you sure you want to delete this item?");
+                    if (!confirmed) return;
+
+                    const token = localStorage.getItem('token');
+                    if (!token) return alert("You must be logged in to delete.");
+
+                    const config = { headers: { Authorization: token } };
+
+                    try {
+                      if (activeTab === 'posts') {
+                        await axios.delete(`/api/post/${item.post_id}`, config);
+                      } else if (activeTab === 'locations') {
+                        await axios.delete(`/api/location/${item.location_id}`, config);
+                      } else {
+                        return alert("Delete not supported for this content type.");
+                      }
+
+                      // Remove deleted item from view
+                      setContent(prev => prev.filter(p =>
+                        (activeTab === 'posts' && p.post_id !== item.post_id) ||
+                        (activeTab === 'locations' && p.location_id !== item.location_id)
+                      ));
+                    } catch (err) {
+                      console.error("Delete failed", err);
+                      alert("Delete failed: " + (err.response?.data || err.message));
+                    }
+                  }}
+                >🗑</span>
               </div>
             </div>
           ))}
