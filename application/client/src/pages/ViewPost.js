@@ -27,6 +27,14 @@ const ViewPost = () => {
       }
     };
     fetchPost();
+    const userLiked = async () => {
+      try {
+      console.log("ViewPost.js ln 32: Calling ??? (this is the liked portion of the code, shouldn't break anything)", postid);
+      } catch {
+        alert ('Error');
+      }
+    }
+    ;userLiked();
   }, [postid]);
 
   const handleCommentPost = () => {
@@ -36,6 +44,7 @@ const ViewPost = () => {
     }
   
 
+  
   };
 
   return (

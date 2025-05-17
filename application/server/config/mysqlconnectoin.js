@@ -279,3 +279,12 @@ export async function unsavePostForUser(userId, postId) {
 
   return result.affectedRows === 1;
 }
+
+export async function likePost(userId, postId) {
+  const [result] = await pool.query(`
+    INSERT IGNORE INTO Likes (user_id, post_id)
+    VALUES (?, ?)
+  `, [userId, postId]);
+  return result.affectedRows === 1;
+}
+
