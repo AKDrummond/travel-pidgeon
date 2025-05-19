@@ -52,7 +52,7 @@ const LoginPage = () => {
     <>
       <div className="login-container">
         <div className="login-box">
-          <h2>Username</h2>
+          <h2>Login</h2>
           <input
             className="input-field"
             placeholder="Username"

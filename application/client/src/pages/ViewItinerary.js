@@ -1,3 +1,16 @@
+/**************************************************************
+ * Class::  csc648-848-05 Spring 2025
+ * Name:: Alexander Drummond
+ *
+ * Student IDs:: 921780909
+ * GitHub-Name:: AKDrummond 
+ * Project:: TravelPigeon
+ *
+ * File:: ViewItinerary.js
+ *
+ * Description:: The ViewItinerary Page allows users to view itineries.
+ * 
+ **************************************************************/
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import axios from "axios";

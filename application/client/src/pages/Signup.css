@@ -45,24 +45,24 @@ html {
   margin-bottom: 20px;
 }
 
-.input-field {
-  width: 100%;
-  padding: 10px;
-  margin-bottom: 15px;
+.input-field, .send-btn {
+  box-sizing: border-box;
+}
+
+.code-input {
+  flex: 1;
+  border-radius: 4px 0 0 4px;
+  height: 40px;
+  padding: 0 10px;
   border: none;
-  border-radius: 4px;
   box-sizing: border-box;
 }
 
 .code-field {
-  width: 100%;
   display: flex;
+  width: 100%;
 }
 
-.code-input {
-  flex: 3;
-  border-radius: 4px 0 0 4px;
-}
 
 
 .checkbox-tos {
@@ -90,8 +90,10 @@ html {
   cursor: pointer;
   background-color: #3b4252;
   color: white;
-  margin-top: 15px;
   height: 36px;
+  padding: 8px;
+  box-sizing: border-box;
+  margin: 0;
 }
 
 .send-btn:hover {
