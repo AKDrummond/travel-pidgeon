@@ -307,3 +307,11 @@ export async function likePost(userId, postId) {
   return result.affectedRows === 1;
 }
 
+export async function unlikePost(userId, postId) {
+  const[result] = await pool.query(
+    `DELETE FROM Likes
+    WHERE user_id = ? AND post_id = ?
+    `, [userId, postId]);
+    return result.affectedRows === 1;
+}
+

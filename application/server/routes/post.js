@@ -1,6 +1,6 @@
 import express from 'express';
 import { jwtDecoder } from './authentication.js';
-import {createPost, deletePost, getPost, searchPost, updatePost, getSavedPostsByUser, savePostForUser, unsavePostForUser} from '../config/mysqlconnectoin.js';
+import {createPost, deletePost, getPost, searchPost, updatePost, getSavedPostsByUser, savePostForUser, unsavePostForUser, likePost, unlikePost} from '../config/mysqlconnectoin.js';
 
 import {upload, uploadMedia} from '../config/mediaHandling.js';
 // import post from './itinerary.js';
@@ -106,6 +106,59 @@ router.post('/save/:postid', async (req, res) => {
     }
   } catch (error) {
     console.error('Error saving post:', error);
+    return res.sendStatus(500);
+  }
+});
+
+// Likes a post for the user
+router.post('/like/:postid', async (req, res) => {
+  const token = await jwtDecoder(req.headers.authorization);
+  if (!token) {
+    return res.sendStatus(401); // Unauthorized
+  } else if (token === -1) {
+    return res.sendStatus(403); // Forbidden
+  }
+  const postId = parseInt(req.params.postid);
+  if (isNaN(postId)) {
+    return res.status(400).json({ error: 'Invalid post ID' });
+  }
+  try {
+    const success = await likePost(token.userId, postId);
+    if (success) {
+      return res.status(201).json({ message: 'post liked saved' });
+    } else {
+      return res.status(200).json({ message: 'user already liked this' });
+    }
+  } catch (error) {
+    console.error('Error adding liked lost post:', error);
+    return res.sendStatus(500);
+  }
+});
+
+router.delete('/unlike/:postid', async (req, res) => {
+  const token = await jwtDecoder(req.headers.authorization);
+
+  if (!token) {
+    return res.sendStatus(401); // Unauthorized
+  } else if (token === -1) {
+    return res.sendStatus(403); // Forbidden
+  }
+
+  const postId = parseInt(req.params.postid);
+
+  if (isNaN(postId)) {
+    return res.status(400).json({ error: 'Invalid post ID' });
+  }
+
+  try {
+    const success = await unlikePost(token.userId, postId);
+    if (success) {
+      return res.status(200).json({ message: 'Like unsaved' });
+    } else {
+      return res.status(404).json({ message: 'User has not liked this' });
+    }
+  } catch (error) {
+    console.error('Error unsaving liked post:', error);
     return res.sendStatus(500);
   }
 });

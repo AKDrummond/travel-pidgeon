@@ -40,17 +40,22 @@ const ViewPost = () => {
       }
     };
     fetchPost();
+    /*
     const userLiked = async () => {
       try {
         console.log(
-          "ViewPost.js ln 32: Calling ??? (this is the liked portion of the code, shouldn't break anything)",
-          postid
-        );
+          "ViewPost.js ln 32: Calling api/like/:postid", postid);
+          const res = await axios.get(`/api/like/${postid}`);
       } catch {
         alert("Error");
       }
+      console.log(
+          "ViewPost.js ln 32: Calling api/unlike/:postid", postid);
+          const res = await axios.get(`/api/unlike/${postid}`);
     };
     userLiked();
+    */
+
   }, [postid]);
 
   const handleCommentPost = () => {
