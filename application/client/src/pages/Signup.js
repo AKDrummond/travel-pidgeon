@@ -99,17 +99,17 @@ const SignupPage = () => {
           onChange={(e) => setPassword(e.target.value)}
         />
         <div className="code-field">
-          <input
-            className="input-field code-input"
-            placeholder="6-digit code"
-            type="text"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-          />
-          <button className="send-btn" onClick={handleCodeSend}>
-            {emailSent ? "Verify" : "Send Email"}
-          </button>
-        </div>
+			<input
+				className="input-field code-input"
+				placeholder="6-digit code"
+				type="text"
+				value={code}
+				onChange={(e) => setCode(e.target.value)}
+			/>
+			<button className="send-btn" onClick={handleCodeSend}>
+				{emailSent ? "Verify" : "Send Email"}
+			</button>
+		</div>
         <div className="checkbox-tos">
           <p className="tos-link">
             Read our
