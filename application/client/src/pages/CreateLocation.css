@@ -1,4 +1,18 @@
-body, html {
+/**************************************************************
+ * Class::  csc648-848-05 Spring 2025
+ * Name:: Alexander Drummond
+ *
+ * Student IDs:: 921780909
+ * GitHub-Name:: AKDrummond 
+ * Project:: TravelPigeon
+ *
+ * File:: CreateLocation.css
+ *
+ * Description:: Format for CreateLocation.js file.
+ *
+ **************************************************************/
+body,
+html {
   margin: 0;
   padding: 0;
   font-family: Arial, sans-serif;

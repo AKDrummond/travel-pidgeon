@@ -1,3 +1,16 @@
+/**************************************************************
+ * Class::  csc648-848-05 Spring 2025
+ * Name:: Alexander Drummond
+ *
+ * Student IDs:: 921780909
+ * GitHub-Name:: AKDrummond
+ * Project:: TravelPigeon
+ *
+ * File:: Comment.js
+ *
+ * Description:: Comment Api routes used to connect front and backend 
+ *
+ **************************************************************/
 import express from 'express';
 import { jwtDecoder } from './authentication.js';
 import { createComment, getCommentsByPost } from '../config/mysqlconnectoin.js';

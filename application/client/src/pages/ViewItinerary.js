@@ -8,14 +8,15 @@ const ViewItinerary = () => {
   const [itinerary, setItinerary] = useState(null);
 
   useEffect(() => {
-    axios.get(`/api/itinerary/${itineraryid}`)
+    axios
+      .get(`/api/itinerary/${itineraryid}`)
       .then((res) => {
         setItinerary(res.data.retVal);
       })
       .catch((err) => {
         console.error("Error loading itinerary", err);
       });
-      console.log(itineraryid);
+    console.log(itineraryid);
   }, [itineraryid]);
 
   const getFirstImage = (mediaStr) => {
@@ -30,7 +31,8 @@ const ViewItinerary = () => {
           <div className="itinerary-header">
             <h2>{itinerary.itinerary_title}</h2>
             <p>
-              {new Date(itinerary.created_at).toLocaleDateString()}, <strong>{itinerary.username}</strong>
+              {new Date(itinerary.created_at).toLocaleDateString()},{" "}
+              <strong>{itinerary.username}</strong>
             </p>
             {itinerary.itinerary_media && (
               <img
@@ -39,7 +41,9 @@ const ViewItinerary = () => {
                 alt="Cover"
               />
             )}
-            <p className="itinerary-description">{itinerary.itinerary_content}</p>
+            <p className="itinerary-description">
+              {itinerary.itinerary_content}
+            </p>
           </div>
 
           <div className="location-list-panel">

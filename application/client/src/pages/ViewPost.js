@@ -1,16 +1,29 @@
-import React, { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
-import './ViewPost.css';
-import axios from 'axios';
-import likebutton from '../images/likebutton.png';
-import fallbackimg from '../images/fallback.png';
-
+/**************************************************************
+ * Class::  csc648-848-05 Spring 2025
+ * Name:: Alexander Drummond
+ *
+ * Student IDs:: 921780909
+ * GitHub-Name:: AKDrummond 
+ * Project:: TravelPigeon
+ *
+ * File:: ViewPost.js
+ *
+ * Description:: The viewposts Page allows users to view post's title, 
+ * created by, descriptin, and allows users to create and view comments.
+ * 
+ **************************************************************/
+import React, { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import "./ViewPost.css";
+import axios from "axios";
+import likebutton from "../images/likebutton.png";
+import fallbackimg from "../images/fallback.png";
 
 const ViewPost = () => {
   const { postid } = useParams();
   console.log("ViewPost.js ln 11: Calling api/post/:postid", postid);
   const [post, setPost] = useState(null);
-  const [commentText, setCommentText] = useState('');
+  const [commentText, setCommentText] = useState("");
   const [comments, setComments] = useState([]);
   const [visibleCount, setVisibleCount] = useState(5);
   //to like post
@@ -23,28 +36,31 @@ const ViewPost = () => {
         const res = await axios.get(`/api/post/${postid}`);
         setPost(res.data.retVal);
       } catch {
-        alert('Failed to fetch post.');
+        alert("Failed to fetch post.");
       }
     };
     fetchPost();
     const userLiked = async () => {
       try {
-      console.log("ViewPost.js ln 32: Calling ??? (this is the liked portion of the code, shouldn't break anything)", postid);
+        console.log(
+          "ViewPost.js ln 32: Calling ??? (this is the liked portion of the code, shouldn't break anything)",
+          postid
+        );
       } catch {
-        alert ('Error');
+        alert("Error");
       }
-    }
-    ;userLiked();
+    };
+    userLiked();
   }, [postid]);
 
   const handleCommentPost = () => {
     if (commentText.trim()) {
-      setComments(prev => [{ text: commentText, user: "You", date: "Just now" }, ...prev]);
-      setCommentText('');
+      setComments((prev) => [
+        { text: commentText, user: "You", date: "Just now" },
+        ...prev,
+      ]);
+      setCommentText("");
     }
-  
-
-  
   };
 
   return (
@@ -55,9 +71,16 @@ const ViewPost = () => {
             <div className="post-header">
               <div className="profile-circle">PP</div>
               <div>
-                <h2>{post.title || 'Title'}</h2>
-                <p className="meta">Created by {post.username}, {post.created_at}</p>
-                <img src = {likebutton || fallbackimg }alt = "likebutton" className="like-button" onClick = {() => likePost(prev => prev === 0 ? 1:0)}/>
+                <h2>{post.title || "Title"}</h2>
+                <p className="meta">
+                  Created by {post.username}, {post.created_at}
+                </p>
+                <img
+                  src={likebutton || fallbackimg}
+                  alt="likebutton"
+                  className="like-button"
+                  onClick={() => likePost((prev) => (prev === 0 ? 1 : 0))}
+                />
               </div>
             </div>
             <p className="description">{post.post_content}</p>
@@ -81,14 +104,21 @@ const ViewPost = () => {
             <div className="comment" key={i}>
               <div className="profile-circle small">PP</div>
               <div>
-                <p className="comment-meta">{c.user}, {c.date}</p>
+                <p className="comment-meta">
+                  {c.user}, {c.date}
+                </p>
                 <p>{c.text}</p>
               </div>
             </div>
           ))}
 
           {comments.length > visibleCount && (
-            <button className="view-more-btn" onClick={() => setVisibleCount(v => v + 5)}>View More</button>
+            <button
+              className="view-more-btn"
+              onClick={() => setVisibleCount((v) => v + 5)}
+            >
+              View More
+            </button>
           )}
         </div>
       </div>

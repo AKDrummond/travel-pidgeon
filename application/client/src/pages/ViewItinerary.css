@@ -1,108 +1,120 @@
+/**************************************************************
+ * Class::  csc648-848-05 Spring 2025
+ * Name:: Alexander Drummond
+ *
+ * Student IDs:: 921780909
+ * GitHub-Name:: AKDrummond 
+ * Project:: TravelPigeon
+ *
+ * File:: ViewItinerary.css
+ *
+ * Description:: Format for ViewItinerary.js file.
+ *
+ **************************************************************/
 .view-itinerary-container {
-    background-color: #d8dee9;
-    padding: 40px;
-    max-width: 900px;
-    margin: auto;
-    border-radius: 20px;
-    color: white;
-    font-family: Arial, sans-serif;
-  }
-  
-  .itinerary-header {
-    background-color: #888;
-    padding: 20px;
-    border-radius: 16px;
-    margin-bottom: 30px;
-  }
-  
-  .itinerary-header h2 {
-    margin: 0;
-    font-size: 24px;
-  }
-  
-  .itinerary-header p {
-    margin-top: 4px;
-    font-size: 14px;
-    font-style: italic;
-  }
-  
-  .itinerary-cover {
-    width: 100%;
-    height: 300px;
-    object-fit: cover;
-    border-radius: 12px;
-    margin: 20px 0;
-    background: #c4d7ec;
-  }
-  
-  .itinerary-description {
-    font-size: 15px;
-    line-height: 1.5;
-    color: white;
-  }
-  
-  .location-list-panel {
-    background-color: #888;
-    padding: 20px;
-    border-radius: 16px;
-  }
-  
-  .location-list-panel h3 {
-    margin-bottom: 20px;
-    border-bottom: 1px solid white;
-    padding-bottom: 6px;
-  }
-  
-  .location-step {
-    display: flex;
-    margin-bottom: 20px;
-    position: relative;
-  }
-  
-  .time-label {
-    width: 60px;
-    text-align: right;
-    font-weight: bold;
-    margin-right: 20px;
-    font-size: 16px;
-  }
-  
-  .step-line {
-    width: 2px;
-    background: white;
-    height: 100%;
-    margin-right: 20px;
-  }
-  
-  .step-content {
-    display: flex;
-    flex-direction: row;
-    align-items: flex-start;
-    gap: 16px;
-    flex: 1;
-  }
-  
-  .step-content img {
-    width: 100px;
-    height: 100px;
-    object-fit: cover;
-    border-radius: 12px;
-  }
-  
-  .step-details h4 {
-    margin: 0;
-    font-size: 18px;
-    border-bottom: 1px solid white;
-    padding-bottom: 4px;
-  }
-  
-  .step-details p {
-    margin: 5px 0 0;
-    font-size: 14px;
-    color: white;
-  }
-  
-  .step-content h4 {
-    margin: 0 0 6px;
-  }
-  
+  background-color: #d8dee9;
+  padding: 40px;
+  max-width: 900px;
+  margin: auto;
+  border-radius: 20px;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+.itinerary-header {
+  background-color: #888;
+  padding: 20px;
+  border-radius: 16px;
+  margin-bottom: 30px;
+}
+
+.itinerary-header h2 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.itinerary-header p {
+  margin-top: 4px;
+  font-size: 14px;
+  font-style: italic;
+}
+
+.itinerary-cover {
+  width: 100%;
+  height: 300px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin: 20px 0;
+  background: #c4d7ec;
+}
+
+.itinerary-description {
+  font-size: 15px;
+  line-height: 1.5;
+  color: white;
+}
+
+.location-list-panel {
+  background-color: #888;
+  padding: 20px;
+  border-radius: 16px;
+}
+
+.location-list-panel h3 {
+  margin-bottom: 20px;
+  border-bottom: 1px solid white;
+  padding-bottom: 6px;
+}
+
+.location-step {
+  display: flex;
+  margin-bottom: 20px;
+  position: relative;
+}
+
+.time-label {
+  width: 60px;
+  text-align: right;
+  font-weight: bold;
+  margin-right: 20px;
+  font-size: 16px;
+}
+
+.step-line {
+  width: 2px;
+  background: white;
+  height: 100%;
+  margin-right: 20px;
+}
+
+.step-content {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 16px;
+  flex: 1;
+}
+
+.step-content img {
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.step-details h4 {
+  margin: 0;
+  font-size: 18px;
+  border-bottom: 1px solid white;
+  padding-bottom: 4px;
+}
+
+.step-details p {
+  margin: 5px 0 0;
+  font-size: 14px;
+  color: white;
+}
+
+.step-content h4 {
+  margin: 0 0 6px;
+}

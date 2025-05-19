@@ -1,3 +1,16 @@
+/**************************************************************
+ * Class::  csc648-848-05 Spring 2025
+ * Name:: Alexander Drummond
+ *
+ * Student IDs:: 921780909
+ * GitHub-Name:: AKDrummond 
+ * Project:: TravelPigeon
+ *
+ * File:: Team.css
+ *
+ * Description:: Format for Team.js file.
+ *
+ **************************************************************/
 .team-page {
   display: flex;
   flex-direction: row;

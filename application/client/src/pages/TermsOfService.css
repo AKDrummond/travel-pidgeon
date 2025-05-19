@@ -1,41 +1,53 @@
+/**************************************************************
+ * Class::  csc648-848-05 Spring 2025
+ * Name:: Alexander Drummond
+ *
+ * Student IDs:: 921780909
+ * GitHub-Name:: AKDrummond 
+ * Project:: TravelPigeon
+ *
+ * File:: TermsOfService.css
+ *
+ * Description:: Format for TermsOfService.js file.
+ *
+ **************************************************************/
 .tos-page {
-    margin-top: 100px;
-    min-height: 100vh;
-    background-color: #f7f9fc;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-  
-  .tos-container {
-    max-width: 900px;
-    margin: 0 auto;
-    padding: 40px 20px;
-    color: #333;
-    line-height: 1.6;
-  }
-  
-  .tos-container h1 {
-    font-size: 32px;
-    color: #2d3a4b;
-    margin-bottom: 24px;
-  }
-  
-  .tos-container h2 {
-    font-size: 20px;
-    margin-top: 24px;
-    color: #5e81ac;
-  }
-  
-  .tos-container p {
-    font-size: 16px;
-    margin-top: 8px;
-  }
-  
-  .tos-footer {
-    margin-top: 40px;
-    font-style: italic;
-    font-size: 14px;
-    color: #666;
-  }
-  
+  margin-top: 100px;
+  min-height: 100vh;
+  background-color: #f7f9fc;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.tos-container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 40px 20px;
+  color: #333;
+  line-height: 1.6;
+}
+
+.tos-container h1 {
+  font-size: 32px;
+  color: #2d3a4b;
+  margin-bottom: 24px;
+}
+
+.tos-container h2 {
+  font-size: 20px;
+  margin-top: 24px;
+  color: #5e81ac;
+}
+
+.tos-container p {
+  font-size: 16px;
+  margin-top: 8px;
+}
+
+.tos-footer {
+  margin-top: 40px;
+  font-style: italic;
+  font-size: 14px;
+  color: #666;
+}

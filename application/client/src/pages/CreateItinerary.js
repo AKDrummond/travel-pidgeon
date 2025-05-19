@@ -1,3 +1,17 @@
+/**************************************************************
+ * Class::  csc648-848-05 Spring 2025
+ * Name:: Alexander Drummond
+ *
+ * Student IDs:: 921780909
+ * GitHub-Name:: AKDrummond 
+ * Project:: TravelPigeon
+ *
+ * File:: CreateItinerary.js
+ *
+ * Description:: Page used to create itineraries, includes 
+ * image upload, adding locations, time stamps, decription and name.
+ *
+ **************************************************************/
 import React, { useRef, useState, useEffect } from "react";
 import axios from "axios";
 import "./CreateItinerary.css";

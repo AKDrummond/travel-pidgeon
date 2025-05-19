@@ -1,3 +1,16 @@
+/**************************************************************
+ * Class::  csc648-848-05 Spring 2025
+ * Name:: Alexander Drummond, Leonardo
+ *
+ * Student IDs:: 921780909
+ * GitHub-Name:: AKDrummond, L-Marquez
+ * Project:: TravelPigeon
+ *
+ * File:: App.js
+ *
+ * Description:: Used to apply universal components and routes.
+ *
+ **************************************************************/
 import React from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import TeamPage from "./pages/Team";
@@ -11,21 +24,18 @@ import NotFound from "./pages/NotFound";
 import EditLocation from "./pages/EditLocation";
 import Profile from "./pages/Profile";
 import TermsOfService from "./pages/TermsOfService";
-import FabOverlay from './pages/FabOverlay';
+import FabOverlay from "./pages/FabOverlay";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
-import WorkOpportunities from './pages/WorkOpportunities';
-import EditProfile from './pages/EditProfile';
+import WorkOpportunities from "./pages/WorkOpportunities";
+import EditProfile from "./pages/EditProfile";
 import Itinerary from "./pages/Itinerary";
 import CreateItinerary from "./pages/CreateItinerary";
 //import EditItinerary from "./pages/EditItinerary";
 import ViewItinerary from "./pages/ViewItinerary";
-import PrivacyPolicy from './pages/PrivacyPolicy';
-import CreatePost from './pages/CreatePost';
-import ViewPost from './pages/ViewPost';
-
-
-
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import CreatePost from "./pages/CreatePost";
+import ViewPost from "./pages/ViewPost";
 
 function App() {
   return (
@@ -45,9 +55,15 @@ function App() {
           <Route path="/CreateItinerary" element={<CreateItinerary />} />
           <Route path="/about" element={<TeamPage />} />
           <Route path="/home" element={<HomePage />}></Route>
-          <Route path="/EditLocation/:locationid" element={<EditLocation />}></Route>
+          <Route
+            path="/EditLocation/:locationid"
+            element={<EditLocation />}
+          ></Route>
           <Route path="/Profile/:profileid" element={<Profile />}></Route>
-          <Route path="/EditProfile/:profileid" element={<EditProfile />}></Route>
+          <Route
+            path="/EditProfile/:profileid"
+            element={<EditProfile />}
+          ></Route>
           <Route path="/terms" element={<TermsOfService />}></Route>
           <Route path="/privacy" element={<PrivacyPolicy />}></Route>
           <Route path="/work" element={<WorkOpportunities />} />

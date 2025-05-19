@@ -266,17 +266,17 @@ router.put('/editProfile', upload.single("picture"), async (req,res) =>{
   //store pp url
   //If new picture, upload picture
   let result, url = '';
-  if(req.picture){
+  if(req.file){
     try {
-      result = await uploadMedia(req.picture);
+      result = await uploadMedia(req.file);
       console.log("Result: ", result);
-      url = result.filter.Location
+      url = url = result.Location;
     } catch (error) {
       console.log("Couldn't upload new Profile Picture");
       res.sendStatus(500, "Could not upload media");
     }
   }else{
-    url = tempUsr.profile_picture_url;
+    url = userProfile.user[0]?.profile_picture_url || '';
   }
   //Put passed vals into database
   let success = '';

@@ -1,3 +1,16 @@
+/**************************************************************
+ * Class::  csc648-848-05 Spring 2025
+ * Name:: Alexander Drummond
+ *
+ * Student IDs:: 921780909
+ * GitHub-Name:: AKDrummond 
+ * Project:: TravelPigeon
+ *
+ * File:: Colours.css
+ *
+ * Description:: Page used for universal colour palete around app
+ *
+ **************************************************************/
 :root {
   /* Header Colours */
   --header-colour-1: #5e81ac;
@@ -14,5 +27,5 @@
   /* Text */
   --text-primary: #222;
   --text-secondary: #666;
-  
+
 }

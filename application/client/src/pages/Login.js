@@ -1,34 +1,51 @@
-import React, { useState } from 'react';
-import axios from 'axios';
-import './Login.css';
+/**************************************************************
+ * Class::  csc648-848-05 Spring 2025
+ * Name:: Alexander Drummond
+ *
+ * Student IDs:: 921780909
+ * GitHub-Name:: AKDrummond 
+ * Project:: TravelPigeon
+ *
+ * File:: Login.js
+ *
+ * Description:: The Login page is used to find users stored in the database, 
+ * check credentials and give them a session token.
+ *
+ **************************************************************/
+import React, { useState } from "react";
+import axios from "axios";
+import "./Login.css";
 
 const LoginPage = () => {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
 
   const handleLogin = async () => {
     if (!username || !password) {
-      alert('Please enter username and password');
+      alert("Please enter username and password");
       return;
     }
 
     try {
-      const response = await axios.post('/api/user/login', { username, password });
+      const response = await axios.post("/api/user/login", {
+        username,
+        password,
+      });
 
       if (response.status === 200) {
-        localStorage.setItem('token', response.data.token);
-        alert('Login successful!');
-        window.location.href = '/home';
+        localStorage.setItem("token", response.data.token);
+        alert("Login successful!");
+        window.location.href = "/home";
       } else {
-        alert('Login failed, please check your credentials');
+        alert("Login failed, please check your credentials");
       }
     } catch (error) {
-      alert('Error during login');
+      alert("Error during login");
     }
   };
 
   const handleForgotPassword = () => {
-    alert('Password recovery instructions sent to your email.');
+    alert("Password recovery instructions sent to your email.");
   };
 
   return (

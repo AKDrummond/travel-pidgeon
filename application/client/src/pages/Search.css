@@ -1,4 +1,18 @@
-body, html {
+/**************************************************************
+ * Class::  csc648-848-05 Spring 2025
+ * Name:: Alexander Drummond
+ *
+ * Student IDs:: 921780909
+ * GitHub-Name:: AKDrummond 
+ * Project:: TravelPigeon
+ *
+ * File:: Search.css
+ *
+ * Description:: Format for Search.js file.
+ *
+ **************************************************************/
+body,
+html {
   margin: 0;
   padding: 0;
   font-family: Arial, sans-serif;
@@ -6,7 +20,8 @@ body, html {
 }
 
 .search-page {
-  padding: 80px 24px 24px; /* leave space for header */
+  padding: 80px 24px 24px;
+  /* leave space for header */
 }
 
 .breadcrumb {
